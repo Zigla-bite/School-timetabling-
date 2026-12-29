@@ -765,7 +765,7 @@
             <option value="EAST">Form 4 East only</option>
             <option value="WEST">Form 4 West only</option>
           </select>
-          <div class="text-[11px] text-emerald-800">Compulsory: MAT, ENG, KIS, CRE, CHE · Stroked Electives: GEO/HIS, AGR/BIZ, BIO/PHY. Applies strictly to Form 4.</div>
+          <div class="text-[11px] text-emerald-800">Compulsory: MAT, ENG, KIS, CRE, CHE · Form 4 East and West share the same stroked electives at the same time: GEO/HIS, AGR/BIZ, BIO/PHY.</div>
         </div>
         <div id="clsPreviewHint" class="text-[11px] text-slate-500"></div>
       </div>
@@ -1325,17 +1325,46 @@
 
     function getBlockTeacherPair(classId, code) {
       const a = state.assignments[classId] || {};
-      if (code === 'BIO_PHY') return [a.BIO || '', a.PHY || ''];
       const cls = getClasses().find(c => c.id === classId);
+      if (code === 'BIO_PHY') {
+        if (isForm4Class(cls)) {
+          const east = state.assignments.F4EAST || a;
+          const west = state.assignments.F4WEST || a;
+          return [east.BIO || west.BIO || '', east.PHY || west.PHY || ''];
+        }
+        return [a.BIO || '', a.PHY || ''];
+      }
       if (code === 'AGR_BIZ') {
-        return isForm4Class(cls) ? [a.AGR || '', a.BIZ || ''] : [a.AGR || '', getSharedBusinessTeacher(cls.grade)];
+        if (isForm4Class(cls)) {
+          const east = state.assignments.F4EAST || a;
+          const west = state.assignments.F4WEST || a;
+          return [east.AGR || west.AGR || '', east.BIZ || west.BIZ || ''];
+        }
+        return [a.AGR || '', getSharedBusinessTeacher(cls.grade)];
       }
       if (code === 'BIZ_GEO') {
         return [isForm4Class(cls) ? a.BIZ || '' : getSharedBusinessTeacher(cls.grade), a.GEO || ''];
       }
-      if (code === 'GEO_HIS') return [a.GEO || '', a.HIS || ''];
+      if (code === 'GEO_HIS') {
+        if (isForm4Class(cls)) {
+          const east = state.assignments.F4EAST || a;
+          const west = state.assignments.F4WEST || a;
+          return [east.GEO || west.GEO || '', east.HIS || west.HIS || ''];
+        }
+        return [a.GEO || '', a.HIS || ''];
+      }
       const t = a[code] || '';
       return t ? [t] : [];
+    }
+
+    function isForm4SharedBlockPair(classA, classB, sess, dayObj) {
+      if (!isForm4Class(classA) || !isForm4Class(classB) ||
+          classA.id === classB.id || classA.stream === classB.stream) return false;
+      const cellA = dayObj[classA.id] && dayObj[classA.id][sess];
+      const cellB = dayObj[classB.id] && dayObj[classB.id][sess];
+      return !!(cellA && cellB &&
+        F4_ELECTIVE_BLOCKS.includes(cellA.code) &&
+        cellA.code === cellB.code);
     }
 
     function getSelectableSubjectsForStream(stream) {
@@ -1561,6 +1590,17 @@
           if (!cell || !cell.code) return;
           getCellTeachers(cell).forEach(tid => {
             if (isSharedBusinessDuplicate(tid, cls, cell, sess, dayObj)) return;
+            const sharedEastWest = isForm4Class(cls) && classes.some(other =>
+              other.id !== cls.id &&
+              isForm4SharedBlockPair(cls, other, sess, dayObj) &&
+              getCellTeachers(dayObj[other.id][sess]).includes(tid)
+            );
+            if (sharedEastWest) {
+              if (cls.stream === 'WEST') return;
+              if (!map[tid]) map[tid] = [];
+              if (!map[tid].includes(cls.id)) map[tid].push(cls.id);
+              return;
+            }
             if (!map[tid]) map[tid] = [];
             map[tid].push(cls.id);
           });
@@ -1575,6 +1615,8 @@
           const ignoredClass = classes.find(c => c.id === ignoreClsId);
           if (cell && ignoredClass && getPartnerClassId(ignoredClass) === cls.id &&
               isSharedBusinessPairAttendance(tid, ignoredClass, cls, sess, dayObj)) continue;
+          if (cell && ignoredClass && isForm4SharedBlockPair(ignoredClass, cls, sess, dayObj) &&
+              getCellTeachers(cell).includes(tid)) continue;
           if (cell && getCellTeachers(cell).includes(tid)) return false;
         }
         return true;
@@ -2111,47 +2153,43 @@
               });
             }
 
-            // Fast mirrored pairing for Form 4 East & West when both exist: [A, B] and [B, A] guarantees 0 collisions + 0 single sessions!
+            // Form 4 East & West share the same elective block at the same session.
+            // Students in both classes attend the same two options (BIO/PHY, AGR/BIZ, or GEO/HIS).
             const f4East = extraClasses.find(c => c.id === 'F4EAST');
             const f4West = extraClasses.find(c => c.id === 'F4WEST');
             if (f4East && f4West && !dayObj.F4EAST[0] && !dayObj.F4WEST[0]) {
               const ePool = getStreamPool('EAST');
               const wPool = getStreamPool('WEST');
-              const common = ePool.filter(cd => wPool.includes(cd));
-              const candsA = common.map(code => {
+              const commonBlocks = ePool.filter(cd =>
+                wPool.includes(cd) && F4_ELECTIVE_BLOCKS.includes(cd)
+              );
+              const blockCandidates = commonBlocks.map(code => {
                 const tE = getBlockTeacherPair('F4EAST', code);
                 const tW = getBlockTeacherPair('F4WEST', code);
-                const okS1 = tE.filter(Boolean).every(t => !usedS1.has(t) && !isTeacherUnavailable(t, dateISO));
-                const okS2 = tW.filter(Boolean).every(t => !usedS2.has(t) && !isTeacherUnavailable(t, dateISO));
                 const cnt = (clsCount.F4EAST[code] || 0) + (clsCount.F4WEST[code] || 0) + PRIOR_W * ((priorOffsets.F4EAST[code] || 0) + (priorOffsets.F4WEST[code] || 0));
-                return { code, tE, tW, ok: okS1 && okS2, score: cnt, rand: Math.random() };
-              }).filter(x => x.ok).sort((a, b) => a.score - b.score || a.rand - b.rand);
+                return { code, teachers: tE.filter(Boolean).length ? tE : tW, score: cnt, rand: Math.random() };
+              }).sort((a, b) => a.score - b.score || a.rand - b.rand);
 
-              const pickA = candsA[0];
-              if (pickA) {
-                const used1B = new Set([...usedS1, ...pickA.tE.filter(Boolean)]);
-                const used2B = new Set([...usedS2, ...pickA.tW.filter(Boolean)]);
-                const candsB = common.filter(cd => cd !== pickA.code).map(code => {
-                  const tE = getBlockTeacherPair('F4EAST', code);
-                  const tW = getBlockTeacherPair('F4WEST', code);
-                  const okS1 = tW.filter(Boolean).every(t => !used1B.has(t) && !isTeacherUnavailable(t, dateISO));
-                  const okS2 = tE.filter(Boolean).every(t => !used2B.has(t) && !isTeacherUnavailable(t, dateISO));
-                  const cnt = (clsCount.F4EAST[code] || 0) + (clsCount.F4WEST[code] || 0) + PRIOR_W * ((priorOffsets.F4EAST[code] || 0) + (priorOffsets.F4WEST[code] || 0));
-                  return { code, tE, tW, ok: okS1 && okS2, score: cnt, rand: Math.random() };
-                }).filter(x => x.ok).sort((a, b) => a.score - b.score || a.rand - b.rand);
-                const pickB = candsB[0];
-                if (pickB) {
-                  // East gets [A, B], West gets [B, A] -> teachers match perfectly across S1 & S2!
-                  dayObj.F4EAST = [{ code: pickA.code, teachers: pickA.tE.slice() }, { code: pickB.code, teachers: pickB.tE.slice() }];
-                  dayObj.F4WEST = [{ code: pickB.code, teachers: pickB.tW.slice() }, { code: pickA.code, teachers: pickA.tW.slice() }];
-                  [...pickA.tE, ...pickB.tW].filter(Boolean).forEach(t => usedS1.add(t));
-                  [...pickB.tE, ...pickA.tW].filter(Boolean).forEach(t => usedS2.add(t));
-                  clsCount.F4EAST[pickA.code] = (clsCount.F4EAST[pickA.code] || 0) + 1;
-                  clsCount.F4EAST[pickB.code] = (clsCount.F4EAST[pickB.code] || 0) + 1;
-                  clsCount.F4WEST[pickB.code] = (clsCount.F4WEST[pickB.code] || 0) + 1;
-                  clsCount.F4WEST[pickA.code] = (clsCount.F4WEST[pickA.code] || 0) + 1;
-                }
-              }
+              [0, 1].forEach(sess => {
+                const usedSet = sess === 0 ? usedS1 : usedS2;
+                const occupied = dayObj.F4EAST[sess] || dayObj.F4WEST[sess];
+                if (occupied) return;
+                const previousEastCode = sess === 0 ? null : dayObj.F4EAST[0] && dayObj.F4EAST[0].code;
+                const previousWestCode = sess === 0 ? null : dayObj.F4WEST[0] && dayObj.F4WEST[0].code;
+                const pick = blockCandidates.find(candidate =>
+                  candidate.teachers.filter(Boolean).every(t =>
+                    !usedSet.has(t) && !isTeacherUnavailable(t, dateISO)
+                  ) &&
+                  candidate.code !== previousEastCode &&
+                  candidate.code !== previousWestCode
+                );
+                if (!pick) return;
+                dayObj.F4EAST[sess] = { code: pick.code, teachers: pick.teachers.slice() };
+                dayObj.F4WEST[sess] = { code: pick.code, teachers: pick.teachers.slice() };
+                pick.teachers.filter(Boolean).forEach(t => usedSet.add(t));
+                clsCount.F4EAST[pick.code] = (clsCount.F4EAST[pick.code] || 0) + 1;
+                clsCount.F4WEST[pick.code] = (clsCount.F4WEST[pick.code] || 0) + 1;
+              });
             }
 
             // Fill S1 then S2 for extra classes (Form 4 keeps AGR_BIZ, GEO_HIS, BIO_PHY as independent stroked electives!)
@@ -2277,12 +2315,31 @@
             }
           });
 
+          const f4East = classes.find(c => c.id === 'F4EAST');
+          const f4West = classes.find(c => c.id === 'F4WEST');
+          if (f4East && f4West) {
+            const eastCell = dayObj.F4EAST && dayObj.F4EAST[sess];
+            const westCell = dayObj.F4WEST && dayObj.F4WEST[sess];
+            if ((eastCell && F4_ELECTIVE_BLOCKS.includes(eastCell.code)) ||
+                (westCell && F4_ELECTIVE_BLOCKS.includes(westCell.code))) {
+              if (!eastCell || !westCell || eastCell.code !== westCell.code) {
+                strokeIssues.push(`${fmtDateShort(dateISO)} S${sess + 1}: Form 4 East and West elective blocks are out of sync.`);
+              }
+            }
+          }
+
           classes.forEach(cls => {
             const cell = dayObj[cls.id] && dayObj[cls.id][sess];
             if (!cell || !cell.code) return;
             subjectCounts[cls.id][cell.code] = (subjectCounts[cls.id][cell.code] || 0) + 1;
             getCellTeachers(cell).forEach(tid => {
               if (isSharedBusinessDuplicate(tid, cls, cell, sess, dayObj)) return;
+              const sharedEastWest = isForm4Class(cls) && classes.some(other =>
+                other.id !== cls.id &&
+                isForm4SharedBlockPair(cls, other, sess, dayObj) &&
+                getCellTeachers(dayObj[other.id][sess]).includes(tid)
+              );
+              if (sharedEastWest && cls.stream === 'WEST') return;
               if (isTeacherUnavailable(tid, dateISO)) {
                 unavailabilityIssues.push(`${fmtDateShort(dateISO)} S${sess + 1}: Teacher #${getTeacherNum(tid)} is marked unavailable (${cls.label} ${cell.code.replace('_', '/')}).`);
               }
@@ -2751,8 +2808,8 @@
           }).join('');
           f4Wrap.innerHTML = `<div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-emerald-900">Form 4 Subjects &amp; Stroking (applies strictly to Form 4 East &amp; West)</span>
-              <span class="text-[11px] text-emerald-800">Compulsory: MAT, ENG, KIS, CRE, CHE · Stroked Electives: GEO/HIS, AGR/BIZ, BIO/PHY</span>
+              <span class="text-xs font-bold text-emerald-900">Form 4 Subjects &amp; Stroking (East &amp; West)</span>
+              <span class="text-[11px] text-emerald-800">East and West share GEO/HIS, AGR/BIZ, and BIO/PHY at the same sessions.</span>
             </div>
             <div class="grid grid-cols-1 lg-grid-cols-2 gap-3">${panels}</div>
           </div>`;
@@ -3293,7 +3350,16 @@
         code,
         teachers: isBlock ? getBlockTeacherPair(classId, code) : (tid ? [tid] : [])
       };
-      if (!isForm4Class(cls) && code === 'AGR_BIZ' && partnerId) {
+      if (isForm4Class(cls) && F4_ELECTIVE_BLOCKS.includes(code)) {
+        const oppositeId = cls.stream === 'EAST' ? 'F4WEST' : cls.stream === 'WEST' ? 'F4EAST' : null;
+        if (oppositeId) {
+          if (!state.schedule[dateISO][oppositeId]) state.schedule[dateISO][oppositeId] = [null, null];
+          state.schedule[dateISO][oppositeId][sess] = {
+            code,
+            teachers: getBlockTeacherPair(oppositeId, code)
+          };
+        }
+      } else if (!isForm4Class(cls) && code === 'AGR_BIZ' && partnerId) {
         if (!state.schedule[dateISO][partnerId]) state.schedule[dateISO][partnerId] = [null, null];
         state.schedule[dateISO][partnerId][sess] = { code: 'BIZ_GEO', teachers: getBlockTeacherPair(partnerId, 'BIZ_GEO') };
       } else if (code === 'BIZ_GEO' && partnerId) {
@@ -3311,6 +3377,12 @@
       const cell = state.schedule[dateISO] && state.schedule[dateISO][classId] && state.schedule[dateISO][classId][sess];
       pushUndo(`Cleared ${cls ? cls.label : classId} S${sess + 1} (${fmtShortDayMonth(dateISO)})`);
       if (state.schedule[dateISO] && state.schedule[dateISO][classId]) state.schedule[dateISO][classId][sess] = null;
+      if (isForm4Class(cls) && cell && F4_ELECTIVE_BLOCKS.includes(cell.code)) {
+        const oppositeId = cls.stream === 'EAST' ? 'F4WEST' : cls.stream === 'WEST' ? 'F4EAST' : null;
+        if (oppositeId && state.schedule[dateISO] && state.schedule[dateISO][oppositeId]) {
+          state.schedule[dateISO][oppositeId][sess] = null;
+        }
+      }
       if (cell && (cell.code === 'AGR_BIZ' || cell.code === 'BIZ_GEO') && partnerId && state.schedule[dateISO] && state.schedule[dateISO][partnerId]) {
         state.schedule[dateISO][partnerId][sess] = null;
       }
