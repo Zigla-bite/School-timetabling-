@@ -1,12 +1,12 @@
 {
-  "name": "Saturday School Timetabler",
-  "short_name": "Sat Timetable",
-  "description": "Offline-ready Saturday school timetable generator for two-stream senior schools.",
+  "name": "School Timetabler Suite",
+  "short_name": "Timetabler",
+  "description": "Combined offline-ready Regular (Mon\u2013Fri) and Saturday school timetable generator.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f766e",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "./icon-192.png",

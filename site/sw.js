@@ -1,7 +1,9 @@
-const CACHE_NAME = 'saturday-timetabler-v4';
+const CACHE_NAME = 'school-timetabler-suite-v4';
 const ASSETS = [
   './',
   './index.html',
+  './regular.html',
+  './saturday.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
