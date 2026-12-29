@@ -1839,7 +1839,9 @@
         const p = ssClasses.find(x => String(x.grade) === String(c.grade));
         if (p) pairedGrades.push({ grade: String(c.grade), stId: c.id, ssId: p.id });
       });
-      const useJointOptimizer = pairedGrades.length === 3 && stClasses.length === 3 && ssClasses.length === 3;
+      // The joint path reuses the first grade's teacher IDs across all grades, causing collisions
+      // that the repair pass can resolve by dropping the linked AGR/BIZ/GEO sessions.
+      const useJointOptimizer = false;
       const jointIds = useJointOptimizer ? new Set([...stIds, ...ssIds]) : new Set();
       const priorRecord = state.useCarryOverBalance ? getPreviousTermRecord(state.currentYear, state.currentTerm) : null;
       const { offsets: priorOffsets, rawPrior: priorRaw } = buildPriorOffsets(classes, priorRecord);
