@@ -2215,7 +2215,7 @@
           if (isPeerTeacher(tid) && dayTot > 2) {
             peerLimitIssues.push(`${fmtDateShort(dateISO)}: Peer Teacher #${getTeacherNum(tid)} has ${dayTot} sessions (max 2/day).`);
           }
-          if (rec.s1.length === 0 || rec.s2.length === 0) {
+          if (!isPeerTeacher(tid) && (rec.s1.length === 0 || rec.s2.length === 0)) {
             twoSessionIssues.push(`${fmtDateShort(dateISO)}: Teacher #${getTeacherNum(tid)} attends ${dayTot} session(s) instead of 2 (S1 + S2).`);
           }
         });
@@ -2930,7 +2930,7 @@
       }
       const cards = [
         { label: 'Teacher Collisions', count: audit.collisions.length, desc: 'No double-booking in S1/S2' },
-        { label: '2-Session Rule', count: audit.twoSessionIssues.length, desc: '1 at 8:30 AM + 1 at 11:00 AM' },
+        { label: '2-Session Rule', count: audit.twoSessionIssues.length, desc: 'Regular teachers: 1 session at 8:30 AM + 1 at 11:00 AM; peer teachers may attend 1' },
         { label: 'Stroking Sync', count: audit.strokeIssues.length, desc: 'AGR/BIZ/GEO aligned across ST & SS' },
         { label: 'Teacher Availability', count: audit.unavailabilityIssues.length, desc: 'Blocked Saturdays respected' },
         { label: 'Peer Teacher Rules', count: (audit.peerLimitIssues.length + audit.peerMinIssues.length), desc: 'Max 2/day · Min 4 in Term 1 & 2' },
