@@ -431,7 +431,7 @@
         <div class="px-4 py-3 border-b border-slate-100 space-y-2">
           <div>
             <h2 class="text-sm font-bold text-slate-900">Class Subject Teacher Assignments</h2>
-            <p class="text-xs text-slate-500">Choose <strong>None</strong> if a subject has no teacher assigned. Designated <strong>Peer Teachers</strong> can stand in for unpaired sessions (max 2/day, min 4 sessions in Term 1 &amp; 2).</p>
+            <p class="text-xs text-slate-500">Choose <strong>None</strong> if a subject has no teacher assigned. For Grades 10–12, set one shared Business teacher per grade below: AGR (ST), BIZ (combined ST+SS), and GEO (SS) run concurrently. Designated Peer Teachers can stand in for unpaired sessions.</p>
           </div>
           <div id="peerTeacherBar" class="flex flex-wrap items-center gap-2 text-xs"></div>
         </div>
@@ -444,6 +444,7 @@
           </table>
         </div>
       </div>
+      <div id="sharedBusinessAssignments" class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-2"></div>
     </section>
 
     <!-- TAB 5: BALANCE & AUDIT -->
@@ -924,6 +925,7 @@
       },
       teachers: createDefaultTeachers(),
       assignments: createDefaultAssignments(),
+      sharedBusinessTeachers: { '10': 't11', '11': 't11', '12': 't11' },
       // schedule[dateISO] = { '10ST': [ {code, teacherId}, {code, teacherId} ], ... }
       schedule: {}
     };
@@ -973,6 +975,55 @@
       return null;
     }
 
+    function getSharedBusinessTeacher(grade) {
+      const tid = (state.sharedBusinessTeachers && state.sharedBusinessTeachers[String(grade)]) || '';
+      return getTeacherById(tid) ? tid : '';
+    }
+
+    function updateSharedBusinessTeacher(grade, tid) {
+      pushUndo(`Changed shared Business teacher for Grade ${grade}`);
+      if (!state.sharedBusinessTeachers) state.sharedBusinessTeachers = {};
+      state.sharedBusinessTeachers[String(grade)] = tid || '';
+      saveState();
+      generateSchedule();
+      renderAll();
+      showToast(tid
+        ? `Assigned #${getTeacherNum(tid)} to the shared Grade ${grade} Business class.`
+        : `Removed the shared Grade ${grade} Business teacher.`);
+    }
+
+    function isSharedBusinessDuplicate(tid, cls, cell, sess, dayObj) {
+      if (!tid || isForm4Class(cls) || cls.stream !== 'SS' || !cell || cell.code !== 'BIZ_GEO') return false;
+      const partnerId = getPartnerClassId(cls);
+      const partnerCell = partnerId && dayObj[partnerId] && dayObj[partnerId][sess];
+      return !!(
+        partnerCell &&
+        partnerCell.code === 'AGR_BIZ' &&
+        tid === getSharedBusinessTeacher(cls.grade) &&
+        getCellTeachers(partnerCell).includes(tid) &&
+        getCellTeachers(cell).includes(tid)
+      );
+    }
+
+    function isSharedBusinessPairAttendance(tid, classA, classB, sess, dayObj) {
+      if (!tid || !classA || !classB || isForm4Class(classA) || isForm4Class(classB) ||
+          String(classA.grade) !== String(classB.grade) ||
+          !['ST', 'SS'].includes(classA.stream) || !['ST', 'SS'].includes(classB.stream) ||
+          classA.stream === classB.stream ||
+          (getPartnerClassId(classA) !== classB.id && getPartnerClassId(classB) !== classA.id) ||
+          tid !== getSharedBusinessTeacher(classA.grade)) return false;
+      const stClass = classA.stream === 'ST' ? classA : classB;
+      const ssClass = classA.stream === 'SS' ? classA : classB;
+      const stCell = dayObj[stClass.id] && dayObj[stClass.id][sess];
+      const ssCell = dayObj[ssClass.id] && dayObj[ssClass.id][sess];
+      return !!(
+        stCell && stCell.code === 'AGR_BIZ' &&
+        ssCell && ssCell.code === 'BIZ_GEO' &&
+        getCellTeachers(stCell).includes(tid) &&
+        getCellTeachers(ssCell).includes(tid)
+      );
+    }
+
     function captureSnapshot() {
       return JSON.stringify({
         streams: state.streams,
@@ -981,6 +1032,7 @@
         selectedSubjects: state.selectedSubjects,
         teachers: state.teachers,
         assignments: state.assignments,
+        sharedBusinessTeachers: state.sharedBusinessTeachers,
         schedule: state.schedule,
         selectedClass: state.selectedClass,
         selectedTeacher: state.selectedTeacher,
@@ -1060,6 +1112,17 @@
           Object.assign(state, p);
           if (!Array.isArray(state.streams) || !state.streams.length) state.streams = createDefaultStreams();
           if (!Array.isArray(state.classes) || !state.classes.length) state.classes = createDefaultClasses();
+          if (!state.assignments || typeof state.assignments !== 'object') state.assignments = createDefaultAssignments();
+          recomputePartners();
+          if (!state.sharedBusinessTeachers || typeof state.sharedBusinessTeachers !== 'object') state.sharedBusinessTeachers = {};
+          getClasses().filter(c => c.stream === 'ST' && getPartnerClassId(c)).forEach(c => {
+            if (!Object.prototype.hasOwnProperty.call(state.sharedBusinessTeachers, String(c.grade))) {
+              const partner = getClasses().find(x => x.id === getPartnerClassId(c));
+              state.sharedBusinessTeachers[String(c.grade)] =
+                (state.assignments[c.id] && state.assignments[c.id].BIZ) ||
+                (partner && state.assignments[partner.id] && state.assignments[partner.id].BIZ) || '';
+            }
+          });
           if (!state.selectedSubjects) state.selectedSubjects = {};
           state.streams.forEach(st => { if (!Array.isArray(state.selectedSubjects[st.code])) state.selectedSubjects[st.code] = []; });
           if (!state.currentYear) state.currentYear = Number((state.startDate || '2027').slice(0, 4)) || 2027;
@@ -1245,8 +1308,8 @@
 
     function getSubjName(code) {
       if (code === 'BIO_PHY') return 'Biology / Physics (Stroked)';
-      if (code === 'AGR_BIZ') return 'Agriculture or Business (Stroked; one shared session)';
-      if (code === 'BIZ_GEO') return 'Business or Geography (Stroked; one shared session)';
+      if (code === 'AGR_BIZ') return 'ST Agriculture or shared ST+SS Business';
+      if (code === 'BIZ_GEO') return 'Shared ST+SS Business or SS Geography';
       if (code === 'GEO_HIS') return 'Geography / History (Stroked)';
       const s = state.subjects.find(x => x.code === code);
       return s ? s.name : code;
@@ -1261,8 +1324,13 @@
     function getBlockTeacherPair(classId, code) {
       const a = state.assignments[classId] || {};
       if (code === 'BIO_PHY') return [a.BIO || '', a.PHY || ''];
-      if (code === 'AGR_BIZ') return [a.AGR || '', a.BIZ || ''];
-      if (code === 'BIZ_GEO') return [a.BIZ || '', a.GEO || ''];
+      const cls = getClasses().find(c => c.id === classId);
+      if (code === 'AGR_BIZ') {
+        return isForm4Class(cls) ? [a.AGR || '', a.BIZ || ''] : [a.AGR || '', getSharedBusinessTeacher(cls.grade)];
+      }
+      if (code === 'BIZ_GEO') {
+        return [isForm4Class(cls) ? a.BIZ || '' : getSharedBusinessTeacher(cls.grade), a.GEO || ''];
+      }
       if (code === 'GEO_HIS') return [a.GEO || '', a.HIS || ''];
       const t = a[code] || '';
       return t ? [t] : [];
@@ -1286,9 +1354,9 @@
         .map(s => ({ code: s.code, name: s.name, isCore: s.isCore, isBlock: false }));
       if (stream === 'ST') {
         out.push({ code: 'BIO_PHY', name: 'Biology / Physics (Stroked)', isCore: true, isBlock: true });
-        out.push({ code: 'AGR_BIZ', name: 'Agriculture or Business (stroked with SS)', isCore: true, isBlock: true });
+        out.push({ code: 'AGR_BIZ', name: 'ST Agriculture or shared ST+SS Business', isCore: true, isBlock: true });
       } else if (stream === 'SS') {
-        out.push({ code: 'BIZ_GEO', name: 'Business or Geography (stroked with ST)', isCore: true, isBlock: true });
+        out.push({ code: 'BIZ_GEO', name: 'Shared ST+SS Business or SS Geography', isCore: true, isBlock: true });
       }
       return out;
     }
@@ -1490,6 +1558,7 @@
           const cell = dayObj[cls.id] && dayObj[cls.id][sess];
           if (!cell || !cell.code) return;
           getCellTeachers(cell).forEach(tid => {
+            if (isSharedBusinessDuplicate(tid, cls, cell, sess, dayObj)) return;
             if (!map[tid]) map[tid] = [];
             map[tid].push(cls.id);
           });
@@ -1501,6 +1570,9 @@
         for (const cls of classes) {
           if (cls.id === ignoreClsId) continue;
           const cell = dayObj[cls.id] && dayObj[cls.id][sess];
+          const ignoredClass = classes.find(c => c.id === ignoreClsId);
+          if (cell && ignoredClass && getPartnerClassId(ignoredClass) === cls.id &&
+              isSharedBusinessPairAttendance(tid, ignoredClass, cls, sess, dayObj)) continue;
           if (cell && getCellTeachers(cell).includes(tid)) return false;
         }
         return true;
@@ -1662,13 +1734,15 @@
         saturdays.forEach(d => {
           const dayObj = sched[d] || {};
           [0, 1].forEach(sess => {
+            const attending = new Set();
             classes.forEach(cls => {
               const cell = dayObj[cls.id] && dayObj[cls.id][sess];
               if (!cell) return;
               getCellTeachers(cell).forEach(tid => {
-                if (peerSet.has(tid)) tot[tid] = (tot[tid] || 0) + 1;
+                if (peerSet.has(tid)) attending.add(tid);
               });
             });
+            attending.forEach(tid => { tot[tid] = (tot[tid] || 0) + 1; });
           });
         });
         return tot;
@@ -1897,7 +1971,7 @@
         const attemptSched = {};
         const stPool = getStreamPool('ST');
         const ssPool = getStreamPool('SS');
-        const abgSelected = stPool.includes('AGR_BIZ') || ssPool.includes('BIZ_GEO');
+        const abgSelected = stPool.includes('AGR_BIZ') && ssPool.includes('BIZ_GEO');
         const stSingles = stPool.filter(c => c !== 'AGR_BIZ');
         const ssSingles = ssPool.filter(c => c !== 'BIZ_GEO');
 
@@ -2007,17 +2081,21 @@
             // First handle paired ST/SS grades for AGR_BIZ / BIZ_GEO when not in 3x3 joint mode
             const handledExtraPair = new Set();
             if (!useJointOptimizer && abgSelected) {
-              pairedGrades.forEach(pair => {
+              const orderedPairs = pairedGrades.map((_, offset) => pairedGrades[(idx + offset) % pairedGrades.length]);
+              orderedPairs.forEach((pair, pairIndex) => {
                 const stABG = getBlockTeacherPair(pair.stId, 'AGR_BIZ');
                 const ssABG = getBlockTeacherPair(pair.ssId, 'BIZ_GEO');
-                const allT = [...stABG, ...ssABG].filter(Boolean);
-                const availDate = allT.every(tid => !isTeacherUnavailable(tid, dateISO));
+                const allT = [...new Set([...stABG, ...ssABG].filter(Boolean))];
+                const sharedBiz = getSharedBusinessTeacher(pair.grade);
+                const assignmentsComplete = !!(stABG[0] && sharedBiz && ssABG[1] && stABG[1] === sharedBiz && ssABG[0] === sharedBiz);
+                const availDate = assignmentsComplete && allT.length === 3 && allT.every(tid => !isTeacherUnavailable(tid, dateISO));
                 const avgABG = (clsCount[pair.stId].AGR_BIZ || 0);
                 const otherAvg = stSingles.length ? stSingles.reduce((s, c) => s + (clsCount[pair.stId][c] || 0), 0) / stSingles.length : 999;
                 if (availDate && avgABG <= otherAvg + 0.15) {
-                  const targetSess = (idx % 2);
-                  const usedSet = targetSess === 0 ? usedS1 : usedS2;
-                  if (allT.every(t => !usedSet.has(t))) {
+                  const preferredSess = (idx + pairIndex) % 2;
+                  for (const targetSess of [preferredSess, 1 - preferredSess]) {
+                    const usedSet = targetSess === 0 ? usedS1 : usedS2;
+                    if (allT.some(t => usedSet.has(t))) continue;
                     dayObj[pair.stId][targetSess] = { code: 'AGR_BIZ', teachers: stABG.slice() };
                     dayObj[pair.ssId][targetSess] = { code: 'BIZ_GEO', teachers: ssABG.slice() };
                     allT.forEach(t => usedSet.add(t));
@@ -2025,6 +2103,7 @@
                     clsCount[pair.ssId].BIZ_GEO = (clsCount[pair.ssId].BIZ_GEO || 0) + 1;
                     handledExtraPair.add(`${pair.stId}:${targetSess}`);
                     handledExtraPair.add(`${pair.ssId}:${targetSess}`);
+                    break;
                   }
                 }
               });
@@ -2188,7 +2267,10 @@
             const cSs = dayObj[pg.ssId] && dayObj[pg.ssId][sess];
             const stIs = !!(cSt && cSt.code === 'AGR_BIZ');
             const ssIs = !!(cSs && cSs.code === 'BIZ_GEO');
-            if (stIs !== ssIs) {
+            const stBiz = cSt && getCellTeachers(cSt)[1];
+            const ssBiz = cSs && getCellTeachers(cSs)[0];
+            const sharedBiz = getSharedBusinessTeacher(pg.grade);
+            if (stIs !== ssIs || (stIs && ssIs && (!sharedBiz || stBiz !== sharedBiz || ssBiz !== sharedBiz))) {
               strokeIssues.push(`${fmtDateShort(dateISO)} S${sess + 1}: Grade ${pg.grade} AGR/BIZ/GEO block is out of sync between ${pg.stId} and ${pg.ssId}.`);
             }
           });
@@ -2198,6 +2280,7 @@
             if (!cell || !cell.code) return;
             subjectCounts[cls.id][cell.code] = (subjectCounts[cls.id][cell.code] || 0) + 1;
             getCellTeachers(cell).forEach(tid => {
+              if (isSharedBusinessDuplicate(tid, cls, cell, sess, dayObj)) return;
               if (isTeacherUnavailable(tid, dateISO)) {
                 unavailabilityIssues.push(`${fmtDateShort(dateISO)} S${sess + 1}: Teacher #${getTeacherNum(tid)} is marked unavailable (${cls.label} ${cell.code.replace('_', '/')}).`);
               }
@@ -2750,7 +2833,15 @@
       const rows = attendedDates.map((dateISO, i) => {
         const dayObj = state.schedule[dateISO] || {};
         const findIn = (sess) => getClasses().filter(c => dayObj[c.id] && dayObj[c.id][sess] && getCellTeachers(dayObj[c.id][sess]).includes(teacher.id))
-          .map(c => `${c.label} (${dayObj[c.id][sess].code.replace('_', '/')})`).join(' + ');
+            .filter(c => !isSharedBusinessDuplicate(teacher.id, c, dayObj[c.id][sess], sess, dayObj))
+            .map(c => {
+              const cell = dayObj[c.id][sess];
+              if (!isForm4Class(c) && c.stream === 'ST' && cell.code === 'AGR_BIZ' &&
+                  teacher.id === getSharedBusinessTeacher(c.grade)) {
+                return `Grade ${c.grade} ST + SS (shared Business)`;
+              }
+              return `${c.label} (${cell.code.replace('_', '/')})`;
+            }).join(' + ');
         const s1 = findIn(0);
         const s2 = findIn(1);
         const ok = !!s1 && !!s2;
@@ -2908,12 +2999,33 @@
       document.getElementById('assignmentMatrixBody').innerHTML = state.subjects.map(s => {
         const cells = classes.map(c => {
           if (!s.streams.includes(c.stream)) return `<td class="px-2 py-2 text-center text-slate-300">—</td>`;
+          if (s.code === 'BIZ' && !isForm4Class(c) && (c.stream === 'ST' || c.stream === 'SS') && getPartnerClassId(c)) {
+            return `<td class="px-2 py-2 text-center text-[10px] text-teal-700">Shared below</td>`;
+          }
           const cur = (state.assignments[c.id] && state.assignments[c.id][s.code]) || '';
           const opts = `<option value="" ${cur === '' ? 'selected' : ''}>None</option>` + sorted.map(t => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>#${t.number}</option>`).join('');
           return `<td class="px-2 py-2 text-center"><select onchange="updateAssignment('${c.id}','${s.code}',this.value)" class="px-1.5 py-1 rounded border border-slate-200 text-xs font-semibold ${cur ? 'bg-white text-slate-800' : 'bg-slate-50 text-slate-400'}">${opts}</select></td>`;
         }).join('');
         return `<tr class="hover-bg"><td class="px-3 py-2 font-semibold whitespace-nowrap">${s.code} <span class="font-normal text-slate-400">· ${s.name}</span></td>${cells}</tr>`;
       }).join('');
+      const sharedBusinessWrap = document.getElementById('sharedBusinessAssignments');
+      if (sharedBusinessWrap) {
+        const pairedGrades = classes
+          .filter(c => c.stream === 'ST' && getPartnerClassId(c))
+          .sort((a, b) => Number(a.grade) - Number(b.grade));
+        sharedBusinessWrap.innerHTML = `<div class="text-xs font-bold text-teal-900">Shared Business classes (ST + SS)</div>
+          <p class="text-[11px] text-teal-800">Each selected teacher handles one combined Business class at the same time as ST Agriculture and SS Geography. Pick one Business teacher for each grade.</p>
+          <div class="grid grid-cols-1 sm-grid-cols-2 lg-grid-cols-3 gap-2">${pairedGrades.map(cls => {
+            const grade = String(cls.grade);
+            const current = getSharedBusinessTeacher(grade);
+            const options = `<option value="">Select shared Business teacher</option>` + sorted.map(t =>
+              `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>#${t.number} — ${t.label}</option>`
+            ).join('');
+            return `<label class="text-[11px] font-semibold text-teal-900">Grade ${grade}
+              <select onchange="updateSharedBusinessTeacher('${grade}', this.value)" class="mt-1 w-full px-2 py-1.5 rounded border border-teal-300 bg-white text-xs text-slate-800">${options}</select>
+            </label>`;
+          }).join('')}</div>`;
+      }
     }
 
     function updateAssignment(classId, code, tid) {
@@ -3150,6 +3262,8 @@
         getClasses().forEach(c => {
           if (c.id === classId) return;
           const o = dayObj[c.id] && dayObj[c.id][sess];
+          const currentClass = getClasses().find(item => item.id === classId);
+          if (o && currentClass && isSharedBusinessPairAttendance(tid, currentClass, c, sess, dayObj)) return;
           if (o && getCellTeachers(o).includes(tid)) warns.push(`Teacher #${getTeacherNum(tid)} is already in ${c.label} during this session.`);
         });
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'school-timetabler-suite-v8';
+const CACHE_NAME = 'school-timetabler-suite-v9';
 const ASSETS = [
   './',
   './index.html',

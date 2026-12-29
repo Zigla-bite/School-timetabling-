@@ -17,3 +17,9 @@ SCHOOL TIMETABLER SUITE — REGULAR & SATURDAY (OFFLINE + ONLINE)
 3. INDEPENDENT BACKUPS
    - Both sections save their data separately and automatically on your device.
    - Use each section's Backup / Import buttons to move or save JSON backups.
+
+4. ST / SS AGR-BIZ-GEO STROKING
+   - In Saturday Timetable > Staff & Assignments, choose one shared Business
+     teacher for each grade.
+   - The generator schedules ST Agriculture, combined ST+SS Business, and SS
+     Geography in the same time slot. Each student group attends its own class.
