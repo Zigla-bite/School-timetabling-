@@ -5,6 +5,7 @@ const ASSETS = [
   './regular.html',
   './saturday.html',
   './manifest.json',
+  './favicon.ico',
   './icon-192.png',
   './icon-512.png'
 ];
