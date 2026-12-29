@@ -934,6 +934,7 @@
     let editingTeacherId = null;
     let undoStack = [];
     const MAX_UNDO = 25;
+    let needsStrokedScheduleRefresh = false;
 
     function getStreams() {
       if (!Array.isArray(state.streams) || state.streams.length === 0) state.streams = createDefaultStreams();
@@ -1109,6 +1110,7 @@
         if (!raw) return false;
         const p = JSON.parse(raw);
         if (p && p.teachers && p.subjects && p.schedule) {
+          needsStrokedScheduleRefresh = !Object.prototype.hasOwnProperty.call(p, 'sharedBusinessTeachers');
           Object.assign(state, p);
           if (!Array.isArray(state.streams) || !state.streams.length) state.streams = createDefaultStreams();
           if (!Array.isArray(state.classes) || !state.classes.length) state.classes = createDefaultClasses();
@@ -3620,7 +3622,7 @@
 
     (function init() {
       const loaded = loadState();
-      if (!loaded) generateSchedule();
+      if (!loaded || needsStrokedScheduleRefresh) generateSchedule();
       renderAll();
     })();
   </script>
