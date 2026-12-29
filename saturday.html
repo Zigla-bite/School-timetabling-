@@ -1481,6 +1481,156 @@
       showToast(checked ? `Designated #${t.number} as a Peer Teacher.` : `Removed Peer Teacher role from #${t.number}.`);
     }
 
+    function repairCollisionsAndSingleSessions(sched, saturdays, classes) {
+      const getStreamPool = (stCode) => (state.selectedSubjects && Array.isArray(state.selectedSubjects[stCode])) ? state.selectedSubjects[stCode] : [];
+
+      const getSessionTeacherMap = (dayObj, sess) => {
+        const map = {};
+        classes.forEach(cls => {
+          const cell = dayObj[cls.id] && dayObj[cls.id][sess];
+          if (!cell || !cell.code) return;
+          getCellTeachers(cell).forEach(tid => {
+            if (!map[tid]) map[tid] = [];
+            map[tid].push(cls.id);
+          });
+        });
+        return map;
+      };
+
+      const isTeacherFreeInSess = (dayObj, sess, tid, ignoreClsId) => {
+        for (const cls of classes) {
+          if (cls.id === ignoreClsId) continue;
+          const cell = dayObj[cls.id] && dayObj[cls.id][sess];
+          if (cell && getCellTeachers(cell).includes(tid)) return false;
+        }
+        return true;
+      };
+
+      const isCrossStreamPaired = (cls) => !isForm4Class(cls) && (cls.stream === 'ST' || cls.stream === 'SS') && !!getPartnerClassId(cls);
+
+      saturdays.forEach(dateISO => {
+        const dayObj = sched[dateISO] || {};
+
+        // Step A: HARD COLLISION ELIMINATION — ensure no teacher is in 2+ classes during the same session
+        [0, 1].forEach(sess => {
+          let guard = 0;
+          while (guard++ < 30) {
+            const tMap = getSessionTeacherMap(dayObj, sess);
+            const colliding = Object.entries(tMap).find(([, list]) => list.length > 1);
+            if (!colliding) break;
+            const [, clsIds] = colliding;
+            // Pick the later / non-paired class to reassign
+            const targetId = clsIds.slice().reverse().find(cid => {
+              const c = dayObj[cid] && dayObj[cid][sess];
+              return c && c.code !== 'AGR_BIZ' && c.code !== 'BIZ_GEO';
+            }) || clsIds[clsIds.length - 1];
+            const cls = classes.find(c => c.id === targetId);
+            if (!cls) break;
+            const otherSess = sess === 0 ? 1 : 0;
+            const otherMap = getSessionTeacherMap(dayObj, otherSess);
+            const pool = isForm4Class(cls)
+              ? getStreamPool(cls.stream)
+              : getStreamPool(cls.stream).filter(cd => cd !== 'AGR_BIZ' && cd !== 'BIZ_GEO');
+            const avoided = dayObj[cls.id] && dayObj[cls.id][otherSess] ? dayObj[cls.id][otherSess].code : null;
+            const replacement = pool
+              .map(code => {
+                const teachers = getBlockTeacherPair(cls.id, code);
+                const valid = teachers.filter(Boolean).every(tid => !isTeacherUnavailable(tid, dateISO) && isTeacherFreeInSess(dayObj, sess, tid, cls.id));
+                const pairsOther = teachers.filter(Boolean).every(tid => !!otherMap[tid]);
+                const samePen = code === avoided ? 5 : 0;
+                return { code, teachers, valid, score: (pairsOther ? 0 : 2) + samePen };
+              })
+              .filter(x => x.valid)
+              .sort((a, b) => a.score - b.score)[0];
+
+            const curCell = dayObj[cls.id] && dayObj[cls.id][sess];
+            if (curCell && (curCell.code === 'AGR_BIZ' || curCell.code === 'BIZ_GEO') && isCrossStreamPaired(cls)) {
+              const pid = getPartnerClassId(cls);
+              if (pid && dayObj[pid]) dayObj[pid][sess] = null;
+            }
+            if (replacement) {
+              dayObj[cls.id][sess] = { code: replacement.code, teachers: replacement.teachers.slice() };
+            } else {
+              dayObj[cls.id][sess] = null;
+            }
+          }
+        });
+
+        // Step B: ELIMINATE SINGLE-SESSION ALLOCATIONS by pairing with opposite-session teachers (zero collisions!)
+        let pairGuard = 0;
+        while (pairGuard++ < 25) {
+          const m0 = getSessionTeacherMap(dayObj, 0);
+          const m1 = getSessionTeacherMap(dayObj, 1);
+          const allT = new Set([...Object.keys(m0), ...Object.keys(m1)]);
+          const singles = [...allT].filter(tid => !!(m0[tid]) !== !!(m1[tid]));
+          if (!singles.length) break;
+
+          let fixed = false;
+          // Strategy 1: Replace a non-cross-stream slot in the missing session with a subject taught by a teacher ALREADY teaching the other session
+          for (const cls of classes) {
+            for (const sess of [1, 0]) {
+              const cell = dayObj[cls.id] && dayObj[cls.id][sess];
+              if (!cell || !cell.code) continue;
+              if ((cell.code === 'AGR_BIZ' || cell.code === 'BIZ_GEO') && isCrossStreamPaired(cls)) continue;
+              const curTs = getCellTeachers(cell);
+              const otherSess = sess === 0 ? 1 : 0;
+              const curMap = sess === 0 ? m0 : m1;
+              const otherMap = sess === 0 ? m1 : m0;
+              // Only try replacing if at least one teacher in this slot is a single-session teacher
+              if (!curTs.some(tid => !otherMap[tid])) continue;
+              const pool = isForm4Class(cls)
+                ? getStreamPool(cls.stream)
+                : getStreamPool(cls.stream).filter(cd => cd !== 'AGR_BIZ' && cd !== 'BIZ_GEO');
+              const avoided = dayObj[cls.id] && dayObj[cls.id][otherSess] ? dayObj[cls.id][otherSess].code : null;
+              const cand = pool
+                .filter(code => code !== cell.code && (code !== avoided || pool.length <= 1))
+                .map(code => {
+                  const teachers = getBlockTeacherPair(cls.id, code);
+                  const activeT = teachers.filter(Boolean);
+                  const free = activeT.length > 0 && activeT.every(tid => !isTeacherUnavailable(tid, dateISO) && isTeacherFreeInSess(dayObj, sess, tid, cls.id));
+                  const allPaired = activeT.every(tid => !!otherMap[tid]);
+                  return { code, teachers, free, allPaired };
+                })
+                .find(x => x.free && x.allPaired);
+              if (cand) {
+                dayObj[cls.id][sess] = { code: cand.code, teachers: cand.teachers.slice() };
+                fixed = true;
+                break;
+              }
+            }
+            if (fixed) break;
+          }
+          if (fixed) continue;
+
+          // Strategy 2: Swap a single-teacher slot to a teacher who is unpaired in the opposite session & free here
+          for (const cls of classes) {
+            if (isCrossStreamPaired(cls)) continue;
+            for (const sess of [1, 0]) {
+              const cell = dayObj[cls.id] && dayObj[cls.id][sess];
+              if (!cell || !cell.code) continue;
+              const otherSess = sess === 0 ? 1 : 0;
+              const otherMap = sess === 0 ? m1 : m0;
+              const curTs = getCellTeachers(cell);
+              if (curTs.length === 1 && !otherMap[curTs[0]]) {
+                const pool = getStreamPool(cls.stream).filter(cd => cd !== 'AGR_BIZ' && cd !== 'BIZ_GEO');
+                const cand = pool.find(code => {
+                  const ts = getBlockTeacherPair(cls.id, code).filter(Boolean);
+                  return ts.length > 0 && ts.every(tid => !!otherMap[tid] && !isTeacherUnavailable(tid, dateISO) && isTeacherFreeInSess(dayObj, sess, tid, cls.id));
+                });
+                if (cand) {
+                  dayObj[cls.id][sess] = { code: cand, teachers: getBlockTeacherPair(cls.id, cand) };
+                  fixed = true;
+                  break;
+                }
+              }
+            }
+            if (fixed) break;
+          }
+          if (!fixed) break;
+        }
+      });
+    }
+
     function applyPeerTeacherRules(sched, saturdays, classes) {
       const peers = getPeerTeachers();
       if (!peers.length || !saturdays.length) return;
@@ -1878,6 +2028,49 @@
               });
             }
 
+            // Fast mirrored pairing for Form 4 East & West when both exist: [A, B] and [B, A] guarantees 0 collisions + 0 single sessions!
+            const f4East = extraClasses.find(c => c.id === 'F4EAST');
+            const f4West = extraClasses.find(c => c.id === 'F4WEST');
+            if (f4East && f4West && !dayObj.F4EAST[0] && !dayObj.F4WEST[0]) {
+              const ePool = getStreamPool('EAST');
+              const wPool = getStreamPool('WEST');
+              const common = ePool.filter(cd => wPool.includes(cd));
+              const candsA = common.map(code => {
+                const tE = getBlockTeacherPair('F4EAST', code);
+                const tW = getBlockTeacherPair('F4WEST', code);
+                const okS1 = tE.filter(Boolean).every(t => !usedS1.has(t) && !isTeacherUnavailable(t, dateISO));
+                const okS2 = tW.filter(Boolean).every(t => !usedS2.has(t) && !isTeacherUnavailable(t, dateISO));
+                const cnt = (clsCount.F4EAST[code] || 0) + (clsCount.F4WEST[code] || 0) + PRIOR_W * ((priorOffsets.F4EAST[code] || 0) + (priorOffsets.F4WEST[code] || 0));
+                return { code, tE, tW, ok: okS1 && okS2, score: cnt, rand: Math.random() };
+              }).filter(x => x.ok).sort((a, b) => a.score - b.score || a.rand - b.rand);
+
+              const pickA = candsA[0];
+              if (pickA) {
+                const used1B = new Set([...usedS1, ...pickA.tE.filter(Boolean)]);
+                const used2B = new Set([...usedS2, ...pickA.tW.filter(Boolean)]);
+                const candsB = common.filter(cd => cd !== pickA.code).map(code => {
+                  const tE = getBlockTeacherPair('F4EAST', code);
+                  const tW = getBlockTeacherPair('F4WEST', code);
+                  const okS1 = tW.filter(Boolean).every(t => !used1B.has(t) && !isTeacherUnavailable(t, dateISO));
+                  const okS2 = tE.filter(Boolean).every(t => !used2B.has(t) && !isTeacherUnavailable(t, dateISO));
+                  const cnt = (clsCount.F4EAST[code] || 0) + (clsCount.F4WEST[code] || 0) + PRIOR_W * ((priorOffsets.F4EAST[code] || 0) + (priorOffsets.F4WEST[code] || 0));
+                  return { code, tE, tW, ok: okS1 && okS2, score: cnt, rand: Math.random() };
+                }).filter(x => x.ok).sort((a, b) => a.score - b.score || a.rand - b.rand);
+                const pickB = candsB[0];
+                if (pickB) {
+                  // East gets [A, B], West gets [B, A] -> teachers match perfectly across S1 & S2!
+                  dayObj.F4EAST = [{ code: pickA.code, teachers: pickA.tE.slice() }, { code: pickB.code, teachers: pickB.tE.slice() }];
+                  dayObj.F4WEST = [{ code: pickB.code, teachers: pickB.tW.slice() }, { code: pickA.code, teachers: pickA.tW.slice() }];
+                  [...pickA.tE, ...pickB.tW].filter(Boolean).forEach(t => usedS1.add(t));
+                  [...pickB.tE, ...pickA.tW].filter(Boolean).forEach(t => usedS2.add(t));
+                  clsCount.F4EAST[pickA.code] = (clsCount.F4EAST[pickA.code] || 0) + 1;
+                  clsCount.F4EAST[pickB.code] = (clsCount.F4EAST[pickB.code] || 0) + 1;
+                  clsCount.F4WEST[pickB.code] = (clsCount.F4WEST[pickB.code] || 0) + 1;
+                  clsCount.F4WEST[pickA.code] = (clsCount.F4WEST[pickA.code] || 0) + 1;
+                }
+              }
+            }
+
             // Fill S1 then S2 for extra classes (Form 4 keeps AGR_BIZ, GEO_HIS, BIO_PHY as independent stroked electives!)
             extraClasses.forEach(cls => {
               const pool = isForm4Class(cls)
@@ -1903,7 +2096,10 @@
                   .map(code => {
                     const teachers = getBlockTeacherPair(cls.id, code);
                     const cnt = (clsCount[cls.id][code] || 0) + PRIOR_W * (priorOffsets[cls.id][code] || 0);
-                    const s1Bonus = teachers.filter(Boolean).some(t => usedS1.has(t)) ? -0.6 : 0.4;
+                    const s1Teachers = teachers.filter(Boolean);
+                    const allInS1 = s1Teachers.length > 0 && s1Teachers.every(t => usedS1.has(t));
+                    const someInS1 = s1Teachers.some(t => usedS1.has(t));
+                    const s1Bonus = allInS1 ? -2.2 : (someInS1 ? -1.1 : 1.0);
                     const samePen = (code === avoid && pool.length > 1) ? 100 : 0;
                     return { code, teachers, score: cnt + s1Bonus + samePen, rand: Math.random() };
                   })
@@ -1943,7 +2139,9 @@
         if (maxSpread <= 1 && (!priorRecord || cumScore === 0)) break;
       }
 
+      repairCollisionsAndSingleSessions(bestSched, saturdays, classes);
       applyPeerTeacherRules(bestSched, saturdays, classes);
+      repairCollisionsAndSingleSessions(bestSched, saturdays, classes);
       state.schedule = bestSched;
       saveState();
       return { saturdays: saturdays.length };
