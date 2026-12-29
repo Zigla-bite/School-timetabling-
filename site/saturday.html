@@ -453,7 +453,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100">
           <h2 class="text-sm font-bold text-slate-900">Equal Subject Allocation Check</h2>
-          <p class="text-xs text-slate-500">Shows exact sessions scheduled per selected subject in each class across all active Saturdays (target spread ≤ 1).</p>
+          <p class="text-xs text-slate-500">Shows sessions per selected subject across active Saturdays (target spread ≤ 1). Stroked pairs share one period: students take either option, not both.</p>
         </div>
         <div class="overflow-x-auto scroll-thin">
           <table class="text-left text-xs">
@@ -1245,8 +1245,8 @@
 
     function getSubjName(code) {
       if (code === 'BIO_PHY') return 'Biology / Physics (Stroked)';
-      if (code === 'AGR_BIZ') return 'Agriculture / Business (Stroked)';
-      if (code === 'BIZ_GEO') return 'Business / Geography (ST+SS)';
+      if (code === 'AGR_BIZ') return 'Agriculture or Business (Stroked; one shared session)';
+      if (code === 'BIZ_GEO') return 'Business or Geography (Stroked; one shared session)';
       if (code === 'GEO_HIS') return 'Geography / History (Stroked)';
       const s = state.subjects.find(x => x.code === code);
       return s ? s.name : code;
@@ -1286,9 +1286,9 @@
         .map(s => ({ code: s.code, name: s.name, isCore: s.isCore, isBlock: false }));
       if (stream === 'ST') {
         out.push({ code: 'BIO_PHY', name: 'Biology / Physics (Stroked)', isCore: true, isBlock: true });
-        out.push({ code: 'AGR_BIZ', name: 'Agriculture / Business (↔ SS BIZ/GEO)', isCore: true, isBlock: true });
+        out.push({ code: 'AGR_BIZ', name: 'Agriculture or Business (stroked with SS)', isCore: true, isBlock: true });
       } else if (stream === 'SS') {
-        out.push({ code: 'BIZ_GEO', name: 'Business / Geography (↔ ST AGR/BIZ)', isCore: true, isBlock: true });
+        out.push({ code: 'BIZ_GEO', name: 'Business or Geography (stroked with ST)', isCore: true, isBlock: true });
       }
       return out;
     }
@@ -2349,8 +2349,8 @@
       if (cell.code === 'BIO_PHY' || cell.code === 'AGR_BIZ' || cell.code === 'BIZ_GEO' || cell.code === 'GEO_HIS') {
         const pairs = {
           BIO_PHY: ['BIO', 'PHY', 'BIO / PHY'],
-          AGR_BIZ: ['AGR', 'BIZ', 'AGR / BIZ'],
-          BIZ_GEO: ['BIZ', 'GEO', 'BIZ / GEO'],
+          AGR_BIZ: ['AGR', 'BIZ', 'AGR or BIZ'],
+          BIZ_GEO: ['BIZ', 'GEO', 'BIZ or GEO'],
           GEO_HIS: ['GEO', 'HIS', 'GEO / HIS']
         };
         const [p1, p2, title] = pairs[cell.code];
@@ -2362,7 +2362,10 @@
         else if (cell.code === 'AGR_BIZ' && stream === 'ST') badge = `<span class="tag-str">↔SS</span>`;
         else if (cell.code === 'BIZ_GEO' && stream === 'SS') badge = `<span class="tag-str">↔ST</span>`;
         else if (cell.code === 'AGR_BIZ' && isForm4Stream(stream)) badge = `<span class="tag-str">STR</span>`;
-        return `<div class="flex items-center justify-between gap-2 mb-1">
+        const optionsNote = (cell.code === 'AGR_BIZ' || cell.code === 'BIZ_GEO')
+          ? '<div class="text-[9px] text-slate-500 mb-1">Students attend one option</div>'
+          : '';
+        return `${optionsNote}<div class="flex items-center justify-between gap-2 mb-1">
             <span class="text-xs font-bold">${title}</span>${badge}
           </div>
           <div class="text-[11px] font-semibold flex justify-between gap-2"><span>${p1}</span><span class="font-mono">${n1}</span></div>
