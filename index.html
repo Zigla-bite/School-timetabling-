@@ -1,13 +1,159 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0;url=./site/">
-  <title>Saturday School Timetabler</title>
-  <script>window.location.replace(new URL("./site/", window.location.href));</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Timetabler Suite — Regular &amp; Saturday</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Timetabler Suite" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a; color: #f8fafc; overflow: hidden;
+    }
+    .suite-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; }
+    .suite-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.5rem 1rem; padding: 0.5rem 0.9rem;
+      background: #0f172a; border-bottom: 1px solid #1e293b; flex-shrink: 0; z-index: 20;
+    }
+    .suite-brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+    .suite-logo {
+      width: 1.9rem; height: 1.9rem; border-radius: 0.5rem;
+      background: #0d9488; color: #fff; font-weight: 800; font-size: 0.7rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+    .suite-title { font-size: 0.85rem; font-weight: 700; color: #f8fafc; white-space: nowrap; }
+    .suite-sub { font-size: 0.68rem; color: #94a3b8; white-space: nowrap; }
+    .suite-switcher {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      background: #1e293b; padding: 0.2rem; border-radius: 0.65rem; border: 1px solid #334155;
+    }
+    .switch-btn {
+      border: 0; background: transparent; color: #cbd5e1;
+      padding: 0.38rem 0.8rem; border-radius: 0.48rem;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: all 140ms ease;
+    }
+    .switch-btn:hover { color: #ffffff; background: #334155; }
+    .switch-btn.active-regular { background: #4f46e5; color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    .switch-btn.active-saturday { background: #0d9488; color: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    .suite-status {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.68rem; font-weight: 600; color: #99f6e4;
+      background: rgba(13, 148, 136, 0.16); border: 1px solid rgba(20, 184, 166, 0.35);
+      padding: 0.22rem 0.55rem; border-radius: 9999px; white-space: nowrap;
+    }
+    .status-dot { width: 0.42rem; height: 0.42rem; border-radius: 9999px; background: #2dd4bf; }
+    .suite-frames { position: relative; flex: 1 1 auto; min-height: 0; background: #f8fafc; }
+    .suite-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #f8fafc; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .suite-sub, .suite-status { display: none; }
+      .suite-bar { padding: 0.45rem 0.6rem; }
+      .switch-btn { padding: 0.34rem 0.6rem; font-size: 0.72rem; }
+    }
+    @media print {
+      .suite-bar { display: none !important; }
+      html, body, .suite-shell, .suite-frames { height: auto !important; overflow: visible !important; background: #fff !important; }
+      .suite-frame { position: static !important; width: 100% !important; height: auto !important; min-height: 100vh !important; }
+    }
+  </style>
 </head>
 <body>
-  <p>Opening the <a href="./site/">Saturday School Timetabler</a>…</p>
+  <div class="suite-shell">
+    <div class="suite-bar">
+      <div class="suite-brand">
+        <div class="suite-logo">STS</div>
+        <div>
+          <div class="suite-title">School Timetabler</div>
+          <div class="suite-sub">Regular (Mon–Fri) &amp; Saturday Sections</div>
+        </div>
+      </div>
+
+      <div class="suite-switcher" role="tablist" aria-label="Timetabler sections">
+        <button type="button" id="btn-regular" role="tab" aria-selected="true" onclick="showSection('regular')" class="switch-btn active-regular">
+          Regular Timetable
+        </button>
+        <button type="button" id="btn-saturday" role="tab" aria-selected="false" onclick="showSection('saturday')" class="switch-btn">
+          Saturday Timetable
+        </button>
+      </div>
+
+      <div class="suite-status" id="netStatus">
+        <span class="status-dot"></span>
+        <span id="netStatusText">Offline Ready</span>
+      </div>
+    </div>
+
+    <div class="suite-frames">
+      <iframe id="frame-regular" class="suite-frame" title="Regular Timetable (Mon–Fri)" src="./regular.html"></iframe>
+      <iframe id="frame-saturday" class="suite-frame hidden" title="Saturday Timetable" src="./saturday.html"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const SECTION_KEY = 'sts_active_section_v1';
+
+
+    // Cross-section live teacher & assignment sync relay (Peer Teacher stays Saturday-only)
+    window.addEventListener('message', function (e) {
+      const data = e && e.data;
+      if (!data || data.type !== 'STS_SYNC_TEACHERS') return;
+      const targetId = data.source === 'regular' ? 'frame-saturday' : 'frame-regular';
+      const target = document.getElementById(targetId);
+      if (target && target.contentWindow) {
+        try { target.contentWindow.postMessage(data, '*'); } catch (err) {}
+      }
+    });
+
+    function showSection(section) {
+      const isSat = section === 'saturday';
+      const frReg = document.getElementById('frame-regular');
+      const frSat = document.getElementById('frame-saturday');
+      const bReg = document.getElementById('btn-regular');
+      const bSat = document.getElementById('btn-saturday');
+      if (frReg) frReg.classList.toggle('hidden', isSat);
+      if (frSat) frSat.classList.toggle('hidden', !isSat);
+      if (bReg) {
+        bReg.className = 'switch-btn' + (isSat ? '' : ' active-regular');
+        bReg.setAttribute('aria-selected', isSat ? 'false' : 'true');
+      }
+      if (bSat) {
+        bSat.className = 'switch-btn' + (isSat ? ' active-saturday' : '');
+        bSat.setAttribute('aria-selected', isSat ? 'true' : 'false');
+      }
+      document.title = isSat ? 'Saturday Timetable — School Timetabler' : 'Regular Timetable — School Timetabler';
+      try { localStorage.setItem(SECTION_KEY, isSat ? 'saturday' : 'regular'); } catch (e) {}
+    }
+
+    function updateNetStatus() {
+      const txt = document.getElementById('netStatusText');
+      if (!txt) return;
+      txt.textContent = navigator.onLine ? 'Online & Offline Ready' : 'Offline Mode';
+    }
+    window.addEventListener('online', updateNetStatus);
+    window.addEventListener('offline', updateNetStatus);
+
+    (function init() {
+      let saved = 'regular';
+      try { saved = localStorage.getItem(SECTION_KEY) || 'regular'; } catch (e) {}
+      showSection(saved === 'saturday' ? 'saturday' : 'regular');
+      updateNetStatus();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senior School Timetabler · Grades 10–12 (ST & SS)</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Timetabler" />
+  <meta name="description" content="Senior School Timetabling app for Grades 10–12 (ST & SS) with collision checks, stroking blocks, P.E. rules, and printable teacher timetables." />
+  <style id="offlineStyles">
+    *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e2e8f0}
+    html,body{margin:0;padding:0;line-height:1.5;-webkit-font-smoothing:antialiased}
+    button,input,select,textarea{font-family:inherit;font-size:100%;line-height:inherit;color:inherit;margin:0;padding:0}
+    button,select{text-transform:none}
+    table{text-indent:0;border-color:inherit;border-collapse:collapse}
+    img,svg{display:block}
+    h1,h2,h3,h4,p{margin:0}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    .space-y-0\.5>*+*{margin-top:0.125rem}
+    .space-y-1\.5>*+*{margin-top:0.375rem}
+    .space-y-2>*+*{margin-top:0.5rem}
+    .space-y-3>*+*{margin-top:0.75rem}
+    .space-y-3\.5>*+*{margin-top:0.875rem}
+    .space-y-4>*+*{margin-top:1rem}
+    .space-y-6>*+*{margin-top:1.5rem}
+    .divide-y>*+*{border-top-width:1px;border-top-style:solid}
+    .divide-slate-100>*+*{border-color:#f1f5f9}
+    input[type="checkbox"]{accent-color:#4f46e5;width:14px;height:14px}
+    select{background-color:#ffffff}
+    .align-middle{vertical-align:middle}
+    .align-top{vertical-align:top}
+    .animate-pulse{animation:pulse 2s cubic-bezier(0.4,0,0.6,1) infinite}
+    .backdrop-blur-\[1px\]{backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+    .bg-amber-200{background-color:#fde68a}
+    .bg-amber-50{background-color:#fffbeb}
+    .bg-amber-600{background-color:#d97706}
+    .bg-blue-50{background-color:#eff6ff}
+    .bg-cyan-50{background-color:#ecfeff}
+    .bg-emerald-100{background-color:#d1fae5}
+    .bg-emerald-50{background-color:#ecfdf5}
+    .bg-emerald-50\/50{background-color:rgba(236,253,245,0.5)}
+    .bg-emerald-500{background-color:#10b981}
+    .bg-fuchsia-50{background-color:#fdf4ff}
+    .bg-indigo-100{background-color:#e0e7ff}
+    .bg-indigo-50{background-color:#eef2ff}
+    .bg-indigo-50\/40{background-color:rgba(238,242,255,0.4)}
+    .bg-indigo-50\/50{background-color:rgba(238,242,255,0.5)}
+    .bg-indigo-50\/60{background-color:rgba(238,242,255,0.6)}
+    .bg-indigo-50\/70{background-color:rgba(238,242,255,0.7)}
+    .bg-indigo-600{background-color:#4f46e5}
+    .bg-lime-50{background-color:#f7fee7}
+    .bg-orange-50{background-color:#fff7ed}
+    .bg-pink-50{background-color:#fdf2f8}
+    .bg-purple-50{background-color:#faf5ff}
+    .bg-rose-100{background-color:#ffe4e6}
+    .bg-rose-200{background-color:#fecdd3}
+    .bg-rose-50{background-color:#fff1f2}
+    .bg-rose-50\/70{background-color:rgba(255,241,242,0.7)}
+    .bg-rose-500{background-color:#f43f5e}
+    .bg-rose-700{background-color:#be123c}
+    .bg-sky-50{background-color:#f0f9ff}
+    .bg-sky-50\/50{background-color:rgba(240,249,255,0.5)}
+    .bg-slate-100{background-color:#f1f5f9}
+    .bg-slate-100\/80{background-color:rgba(241,245,249,0.8)}
+    .bg-slate-50{background-color:#f8fafc}
+    .bg-slate-900{background-color:#0f172a}
+    .bg-slate-900\/50{background-color:rgba(15,23,42,0.5)}
+    .bg-teal-100{background-color:#ccfbf1}
+    .bg-teal-50{background-color:#f0fdfa}
+    .bg-teal-50\/70{background-color:rgba(240,253,250,0.7)}
+    .bg-teal-600{background-color:#0d9488}
+    .bg-violet-200{background-color:#ddd6fe}
+    .bg-violet-50{background-color:#f5f3ff}
+    .bg-violet-500{background-color:#8b5cf6}
+    .bg-violet-600{background-color:#7c3aed}
+    .bg-white{background-color:#ffffff}
+    .block{display:block}
+    .border{border-width:1px;border-style:solid}
+    .border-amber-200{border-color:#fde68a}
+    .border-amber-300{border-color:#fcd34d}
+    .border-amber-400{border-color:#fbbf24}
+    .border-b{border-bottom-width:1px;border-bottom-style:solid}
+    .border-b-2{border-bottom-width:2px;border-bottom-style:solid}
+    .border-blue-200{border-color:#bfdbfe}
+    .border-collapse{border-collapse:collapse}
+    .border-cyan-200{border-color:#a5f3fc}
+    .border-dashed{border-style:dashed}
+    .border-emerald-200{border-color:#a7f3d0}
+    .border-emerald-300{border-color:#6ee7b7}
+    .border-fuchsia-200{border-color:#f5d0fe}
+    .border-indigo-100{border-color:#e0e7ff}
+    .border-indigo-200{border-color:#c7d2fe}
+    .border-indigo-600{border-color:#4f46e5}
+    .border-l{border-left-width:1px;border-left-style:solid}
+    .border-lime-300{border-color:#bef264}
+    .border-orange-200{border-color:#fed7aa}
+    .border-pink-200{border-color:#fbcfe8}
+    .border-purple-200{border-color:#e9d5ff}
+    .border-rose-200{border-color:#fecdd3}
+    .border-rose-300{border-color:#fda4af}
+    .border-rose-400{border-color:#fb7185}
+    .border-rose-500{border-color:#f43f5e}
+    .border-sky-200{border-color:#bae6fd}
+    .border-sky-300{border-color:#7dd3fc}
+    .border-slate-100{border-color:#f1f5f9}
+    .border-slate-200{border-color:#e2e8f0}
+    .border-slate-300{border-color:#cbd5e1}
+    .border-slate-900{border-color:#0f172a}
+    .border-t{border-top-width:1px;border-top-style:solid}
+    .border-teal-100{border-color:#ccfbf1}
+    .border-teal-200{border-color:#99f6e4}
+    .border-teal-600{border-color:#0d9488}
+    .border-transparent{border-color:transparent}
+    .border-violet-200{border-color:#ddd6fe}
+    .border-violet-300{border-color:#c4b5fd}
+    .border-violet-400{border-color:#a78bfa}
+    .bottom-5{bottom:1.25rem}
+    .col-span-2{grid-column:span 2 / span 2}
+    .cursor-pointer{cursor:pointer}
+    .fixed{position:fixed}
+    .flex{display:flex}
+    .flex-1{flex:1 1 0%}
+    .flex-col{flex-direction:column}
+    .flex-wrap{flex-wrap:wrap}
+    .focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+    .focus\:ring-1:focus{box-shadow:0 0 0 1px var(--tw-ring-color,#6366f1)}
+    .focus\:ring-2:focus{box-shadow:0 0 0 2px var(--tw-ring-color,#6366f1)}
+    .focus\:ring-indigo-500:focus{--tw-ring-color:#6366f1}
+    .focus\:ring-violet-500:focus{--tw-ring-color:#8b5cf6}
+    .font-bold{font-weight:700}
+    .font-medium{font-weight:500}
+    .font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .font-normal{font-weight:400}
+    .font-semibold{font-weight:600}
+    .gap-1{gap:0.25rem}
+    .gap-1\.5{gap:0.375rem}
+    .gap-2{gap:0.5rem}
+    .gap-2\.5{gap:0.625rem}
+    .gap-3{gap:0.75rem}
+    .gap-4{gap:1rem}
+    .grid{display:grid}
+    .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+    .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .h-14{height:3.5rem}
+    .h-16{height:4rem}
+    .h-2{height:0.5rem}
+    .h-2\.5{height:0.625rem}
+    .h-3{height:0.75rem}
+    .h-3\.5{height:0.875rem}
+    .h-4{height:1rem}
+    .h-5{height:1.25rem}
+    .h-9{height:2.25rem}
+    .h-\[68px\]{height:68px}
+    .h-full{height:100%}
+    .hidden{display:none}
+    .hover\:bg-emerald-100:hover{background-color:#d1fae5}
+    .hover\:bg-indigo-50:hover{background-color:#eef2ff}
+    .hover\:bg-indigo-50\/40:hover{background-color:rgba(238,242,255,0.4)}
+    .hover\:bg-indigo-700:hover{background-color:#4338ca}
+    .hover\:bg-rose-100:hover{background-color:#ffe4e6}
+    .hover\:bg-rose-50:hover{background-color:#fff1f2}
+    .hover\:bg-slate-100:hover{background-color:#f1f5f9}
+    .hover\:bg-slate-200\/70:hover{background-color:rgba(226,232,240,0.7)}
+    .hover\:bg-slate-50:hover{background-color:#f8fafc}
+    .hover\:border-indigo-300:hover{border-color:#a5b4fc}
+    .hover\:border-slate-300:hover{border-color:#cbd5e1}
+    .hover\:text-indigo-600:hover{color:#4f46e5}
+    .hover\:text-indigo-700:hover{color:#4338ca}
+    .hover\:text-indigo-800:hover{color:#3730a3}
+    .hover\:text-slate-800:hover{color:#1e293b}
+    .inline-block{display:inline-block}
+    .inline-flex{display:inline-flex}
+    .inset-0{top:0;right:0;bottom:0;left:0}
+    .items-center{align-items:center}
+    .items-start{align-items:flex-start}
+    .justify-between{justify-content:space-between}
+    .justify-center{justify-content:center}
+    .justify-end{justify-content:flex-end}
+    .leading-tight{line-height:1.25}
+    .left-0{left:0}
+    .max-w-7xl{max-width:80rem}
+    .max-w-\[1120px\]{max-width:1120px}
+    .max-w-md{max-width:28rem}
+    .max-w-sm{max-width:24rem}
+    .mb-1{margin-bottom:0.25rem}
+    .mb-1\.5{margin-bottom:0.375rem}
+    .mb-2{margin-bottom:0.5rem}
+    .mb-5{margin-bottom:1.25rem}
+    .min-h-screen{min-height:100vh}
+    .min-w-0{min-width:0}
+    .min-w-\[90px\]{min-width:90px}
+    .min-w-\[92px\]{min-width:92px}
+    .mr-1{margin-right:0.25rem}
+    .mr-2{margin-right:0.5rem}
+    .mt-0\.5{margin-top:0.125rem}
+    .mt-1{margin-top:0.25rem}
+    .mt-1\.5{margin-top:0.375rem}
+    .mt-2\.5{margin-top:0.625rem}
+    .mt-3{margin-top:0.75rem}
+    .mx-1\.5{margin-left:0.375rem;margin-right:0.375rem}
+    .mx-auto{margin-left:auto;margin-right:auto}
+    .opacity-75{opacity:0.75}
+    .opacity-80{opacity:0.8}
+    .opacity-95{opacity:0.95}
+    .overflow-hidden{overflow:hidden}
+    .overflow-x-auto{overflow-x:auto}
+    .p-0{padding:0}
+    .p-1{padding:0.25rem}
+    .p-1\.5{padding:0.375rem}
+    .p-2\.5{padding:0.625rem}
+    .p-3{padding:0.75rem}
+    .p-3\.5{padding:0.875rem}
+    .p-4{padding:1rem}
+    .p-5{padding:1.25rem}
+    .p-6{padding:1.5rem}
+    .pt-2{padding-top:0.5rem}
+    .pt-3{padding-top:0.75rem}
+    .px-1{padding-left:0.25rem;padding-right:0.25rem}
+    .px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+    .px-2{padding-left:0.5rem;padding-right:0.5rem}
+    .px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+    .px-3{padding-left:0.75rem;padding-right:0.75rem}
+    .px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
+    .px-4{padding-left:1rem;padding-right:1rem}
+    .px-5{padding-left:1.25rem;padding-right:1.25rem}
+    .py-0\.2{padding-top:0.05rem;padding-bottom:0.05rem}
+    .py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+    .py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+    .py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+    .py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+    .py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+    .py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+    .py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}
+    .py-5{padding-top:1.25rem;padding-bottom:1.25rem}
+    .right-5{right:1.25rem}
+    .ring-1{box-shadow:0 0 0 1px var(--tw-ring-color,#6366f1)}
+    .ring-rose-400{--tw-ring-color:#fb7185}
+    .rounded{border-radius:0.25rem}
+    .rounded-2xl{border-radius:1rem}
+    .rounded-full{border-radius:9999px}
+    .rounded-lg{border-radius:0.5rem}
+    .rounded-md{border-radius:0.375rem}
+    .rounded-xl{border-radius:0.75rem}
+    .select-none{user-select:none}
+    .shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}
+    .shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,0.05)}
+    .shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}
+    .shrink-0{flex-shrink:0}
+    .sticky{position:sticky}
+    .text-\[10px\]{font-size:10px}
+    .text-\[11px\]{font-size:11px}
+    .text-\[8px\]{font-size:8px}
+    .text-\[9px\]{font-size:9px}
+    .text-amber-800{color:#92400e}
+    .text-amber-900{color:#78350f}
+    .text-amber-950{color:#451a03}
+    .text-base{font-size:1rem;line-height:1.5rem}
+    .text-blue-900{color:#1e3a8a}
+    .text-center{text-align:center}
+    .text-cyan-900{color:#164e63}
+    .text-emerald-700{color:#047857}
+    .text-emerald-800{color:#065f46}
+    .text-emerald-900{color:#064e3b}
+    .text-fuchsia-900{color:#701a75}
+    .text-indigo-500{color:#6366f1}
+    .text-indigo-600{color:#4f46e5}
+    .text-indigo-700{color:#4338ca}
+    .text-indigo-800{color:#3730a3}
+    .text-indigo-900{color:#312e81}
+    .text-indigo-950{color:#1e1b4b}
+    .text-left{text-align:left}
+    .text-lg{font-size:1.125rem;line-height:1.75rem}
+    .text-lime-900{color:#365314}
+    .text-orange-900{color:#7c2d12}
+    .text-pink-900{color:#831843}
+    .text-purple-900{color:#581c87}
+    .text-rose-600{color:#e11d48}
+    .text-rose-700{color:#be123c}
+    .text-rose-800{color:#9f1239}
+    .text-rose-900{color:#881337}
+    .text-sky-700{color:#0369a1}
+    .text-sky-800{color:#075985}
+    .text-sky-900{color:#0c4a6e}
+    .text-slate-300{color:#cbd5e1}
+    .text-slate-400{color:#94a3b8}
+    .text-slate-500{color:#64748b}
+    .text-slate-600{color:#475569}
+    .text-slate-700{color:#334155}
+    .text-slate-800{color:#1e293b}
+    .text-slate-900{color:#0f172a}
+    .text-sm{font-size:0.875rem;line-height:1.25rem}
+    .text-teal-800{color:#115e59}
+    .text-teal-900{color:#134e4a}
+    .text-violet-600{color:#7c3aed}
+    .text-violet-800{color:#5b21b6}
+    .text-violet-900{color:#4c1d95}
+    .text-violet-950{color:#2e1065}
+    .text-white{color:#ffffff}
+    .text-xs{font-size:0.75rem;line-height:1rem}
+    .top-0{top:0}
+    .tracking-tight{letter-spacing:-0.025em}
+    .tracking-wider{letter-spacing:0.05em}
+    .tracking-widest{letter-spacing:0.1em}
+    .transition{transition-property:color,background-color,border-color,opacity,box-shadow,transform;transition-duration:150ms}
+    .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .uppercase{text-transform:uppercase}
+    .w-10{width:2.5rem}
+    .w-14{width:3.5rem}
+    .w-2{width:0.5rem}
+    .w-2\.5{width:0.625rem}
+    .w-3{width:0.75rem}
+    .w-3\.5{width:0.875rem}
+    .w-4{width:1rem}
+    .w-6{width:1.5rem}
+    .w-7{width:1.75rem}
+    .w-9{width:2.25rem}
+    .w-full{width:100%}
+    .whitespace-nowrap{white-space:nowrap}
+    .z-10{z-index:10}
+    .z-30{z-index:30}
+    .z-40{z-index:40}
+    .z-50{z-index:50}
+    @media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+    @media (min-width:768px){.md\:inline{display:inline}}
+    @media (min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}
+  </style>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .grid-cell {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .grid-cell:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+    .break-stripe {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #f1f5f9,
+        #f1f5f9 6px,
+        #e2e8f0 6px,
+        #e2e8f0 12px
+      );
+    }
+    .free-morning-stripe {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #ecfdf5,
+        #ecfdf5 6px,
+        #d1fae5 6px,
+        #d1fae5 12px
+      );
+    }
+    .free-afternoon-stripe {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #f0f9ff,
+        #f0f9ff 6px,
+        #e0f2fe 6px,
+        #e0f2fe 12px
+      );
+    }
+    .double-badge {
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-break { page-break-after: always; }
+      .shadow-sm, .shadow, .shadow-md { box-shadow: none !important; }
+      table { font-size: 10px !important; }
+      .grid-cell { transform: none !important; }
+    }
+    /* Custom scrollbar for horizontal tables on narrow viewports */
+    .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scroll-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .scroll-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    /* 3-Bar Navigation Dropdown */
+    .nav-menu-wrap{position:relative;display:inline-flex;align-items:center}
+    .nav-menu-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.45rem 0.7rem;border-radius:0.65rem;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 150ms ease}
+    .nav-menu-btn:hover{background:#f1f5f9;border-color:#94a3b8}
+    .nav-menu-panel{position:absolute;top:calc(100% + 0.4rem);left:0;z-index:50;min-width:14.5rem;background:#fff;border:1px solid #e2e8f0;border-radius:0.85rem;box-shadow:0 16px 32px -8px rgba(15,23,42,.18);padding:0.375rem}
+    .nav-menu-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.55rem 0.75rem;border-radius:0.55rem;font-size:0.8rem;font-weight:500;color:#334155;background:transparent;cursor:pointer;text-align:left;transition:background 120ms ease}
+    .nav-menu-item:hover{background:#f1f5f9;color:#0f172a}
+    .nav-menu-item.active{background:#eef2ff;color:#4338ca;font-weight:700}
+    .nav-menu-check{font-size:0.75rem;font-weight:700;color:#4f46e5}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+          TT
+        </div>
+        <div class="min-w-0 group">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="schoolTitleDisplay" onclick="openSchoolInfoModal()" title="Click to edit school name" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate cursor-pointer hover:text-indigo-700 transition">Senior School Timetabler</h1>
+            <button type="button" onclick="openSchoolInfoModal()" title="Edit school header" aria-label="Edit school header" class="p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <span id="schoolBadgeDisplay" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Grades 10–12 · ST &amp; SS
+            </span>
+          </div>
+          <p id="schoolSubtitleDisplay" class="text-xs text-slate-500 truncate">8 lessons/day · 40 min each · Stroking &amp; teacher collision control</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="auditBadge" type="button" onclick="switchTab('audit')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+          <!-- populated dynamically -->
+        </button>
+        <button type="button" onclick="regenerateSchedule()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          Auto-Generate
+        </button>
+        <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button type="button" onclick="exportJSON()" title="Save full backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="hidden md:inline">Backup</span>
+        </button>
+        <label title="Restore backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="hidden md:inline">Import</span>
+          <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Bar Navigation Menu Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 border-t border-slate-100 flex items-center justify-between gap-2">
+      <div class="nav-menu-wrap" id="navMenuWrap">
+        <button type="button" id="navMenuBtn" onclick="toggleNavMenu(event)" aria-haspopup="true" aria-expanded="false" aria-controls="navMenuPanel" class="nav-menu-btn">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <span>Menu</span>
+          <span class="text-slate-300">|</span>
+          <span id="activeTabLabel" class="text-indigo-700 font-bold">Class Timetable</span>
+        </button>
+        <div id="navMenuPanel" role="menu" class="nav-menu-panel hidden" aria-label="Regular timetable menu">
+          <button type="button" role="menuitem" data-tab="class" onclick="selectNavTab('class')" class="tab-btn nav-menu-item"><span>Class Timetable</span><span class="nav-menu-check hidden">✓</span></button>
+          <button type="button" role="menuitem" data-tab="teacher" onclick="selectNavTab('teacher')" class="tab-btn nav-menu-item"><span>Teacher Timetable</span><span class="nav-menu-check hidden">✓</span></button>
+          <button type="button" role="menuitem" data-tab="staff" onclick="selectNavTab('staff')" class="tab-btn nav-menu-item"><span>Teachers &amp; Off-Duty</span><span class="nav-menu-check hidden">✓</span></button>
+          <button type="button" role="menuitem" data-tab="rules" onclick="selectNavTab('rules')" class="tab-btn nav-menu-item"><span>Schedule &amp; Rules</span><span class="nav-menu-check hidden">✓</span></button>
+          <button type="button" role="menuitem" data-tab="audit" onclick="selectNavTab('audit')" class="tab-btn nav-menu-item"><span>Conflict Audit</span><span class="nav-menu-check hidden">✓</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
+
+    <!-- TAB 1: CLASS TIMETABLE -->
+    <section id="tab-class" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Class</span>
+            <div id="classSelector" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-violet-200 border border-violet-400"></span> Double Lesson</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-200 border border-amber-400"></span> Stroked Block</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-200 border border-rose-500"></span> Collision</span>
+          </div>
+        </div>
+        <div id="classSummaryBar" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"></div>
+      </div>
+
+      <div id="classGridContainer" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 2: TEACHER TIMETABLE -->
+    <section id="tab-teacher" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="teacherSelect" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Select Teacher</label>
+            <select id="teacherSelect" onchange="onTeacherSelect(this.value)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-medium bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 text-xs text-slate-500 mr-1"><span class="w-3 h-3 rounded free-morning-stripe border border-emerald-300"></span> Free AM</span>
+            <span class="inline-flex items-center gap-1.5 text-xs text-slate-500 mr-2"><span class="w-3 h-3 rounded free-afternoon-stripe border border-sky-300"></span> Free PM</span>
+            <button type="button" onclick="downloadTeacherHTML()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download This Teacher
+            </button>
+            <button type="button" onclick="downloadAllTeachersHTML()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download All
+            </button>
+          </div>
+        </div>
+        <div id="teacherStatsBar" class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div id="teacherGridContainer"></div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">All Teachers Weekly Load</h2>
+          <span class="text-xs text-slate-500">Click any row to inspect schedule</span>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">No.</th>
+                <th class="px-4 py-2.5">Label</th>
+                <th class="px-4 py-2.5">Subject(s)</th>
+                <th class="px-4 py-2.5 text-center">Lessons/Wk</th>
+                <th class="px-4 py-2.5">Free Morning</th>
+                <th class="px-4 py-2.5">Free Afternoon</th>
+                <th class="px-4 py-2.5 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="teacherLoadSummaryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEACHERS & OFF-DUTY -->
+    <section id="tab-staff" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Teacher Directory &amp; Free Half-Days</h2>
+          <p class="text-xs text-slate-500">Every teacher has a unique number to prevent collisions, plus 1 free morning (L1–L4) and 1 free afternoon (L5–L8) each week.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="autoBalanceFreeHalves()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+            Auto-Balance Free Halves
+          </button>
+          <button type="button" onclick="openAddTeacherModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+            + Add Teacher
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">No.</th>
+                <th class="px-3 py-2.5">Teacher Label</th>
+                <th class="px-3 py-2.5">Subject(s)</th>
+                <th class="px-3 py-2.5">Free Morning</th>
+                <th class="px-3 py-2.5">Free Afternoon</th>
+                <th class="px-3 py-2.5 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subject-to-Teacher Assignments Matrix -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Class Subject Teacher Assignments</h2>
+            <p class="text-xs text-slate-500">Changing a teacher here updates live collision checks immediately. Re-click Auto-Generate to reschedule around new assignments.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Subject / Option</th>
+                <th class="px-3 py-2.5 text-center">10 ST</th>
+                <th class="px-3 py-2.5 text-center">10 SS</th>
+                <th class="px-3 py-2.5 text-center">11 ST</th>
+                <th class="px-3 py-2.5 text-center">11 SS</th>
+                <th class="px-3 py-2.5 text-center">12 ST</th>
+                <th class="px-3 py-2.5 text-center">12 SS</th>
+              </tr>
+            </thead>
+            <tbody id="assignmentMatrixBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCHEDULE & RULES -->
+    <section id="tab-rules" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Bell Schedule (Editable) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Daily Bell Schedule</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Edit start time, lesson length, or break durations</p>
+            </div>
+            <button type="button" onclick="resetBellConfig()" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition cursor-pointer">
+              Reset Times
+            </button>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <label for="bellStartTime" class="block text-[11px] font-semibold text-slate-700 mb-1">Start Time</label>
+                <input id="bellStartTime" type="time" onchange="updateBellStart(this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="bellLessonDur" class="block text-[11px] font-semibold text-slate-700 mb-1">Lesson Length (min)</label>
+                <input id="bellLessonDur" type="number" min="20" max="90" onchange="updateBellLessonDur(this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div id="bellEndSummary" class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 flex items-center justify-between"></div>
+            <div id="bellScheduleList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Stroking Rules & Config -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <h2 class="text-sm font-semibold text-slate-900">Stroking / Blocking Rules</h2>
+            <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-xs text-violet-900">
+              <div class="font-semibold flex items-center justify-between">
+                <span>1. Biology &amp; Physics Block (ST Only)</span>
+                <span class="px-2 py-0.5 rounded bg-violet-200 text-violet-800 font-semibold text-[10px]">5/wk · 3S + 1D</span>
+              </div>
+              <p class="mt-1 text-violet-800">In each grade's ST stream, students take either Biology or Physics—never both. Both subjects are timetabled at the exact same slot, including their weekly double lesson.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <div class="font-semibold flex items-center justify-between">
+                <span>2. Agriculture / Business / Geography Block (ST + SS)</span>
+                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-800 font-semibold text-[10px]">5/wk · Singles</span>
+              </div>
+              <p class="mt-1 text-amber-800">Synchronized across both streams of the same grade: ST students take <strong>Agriculture</strong> or <strong>Business</strong> while SS students simultaneously take <strong>Business</strong> or <strong>Geography</strong>.</p>
+              <label class="mt-2.5 flex items-center gap-2 pt-2 border-t border-amber-200 cursor-pointer select-none">
+                <input type="checkbox" id="combinedBizToggle" onchange="toggleCombinedBiz(this.checked)" class="rounded border-amber-400 text-indigo-600 focus:ring-indigo-500" />
+                <span class="font-medium text-amber-950">Combine ST &amp; SS Business under one teacher (shared class)</span>
+              </label>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+              <div class="font-semibold">3. Chemistry Double Lesson</div>
+              <p class="mt-1 text-sky-800">Scheduled as 3 single lessons + 1 unbroken double lesson (L1–2, L3–4, L5–6, or L7–8) per week in each ST stream.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              <div class="font-semibold">4. P.E. &amp; Similar-Concept Spacing</div>
+              <p class="mt-1 text-emerald-800"><strong>P.E.</strong> is strictly placed in <strong>L2, L4, or L6</strong> (always followed by a break, never after a break, never L7/L8). Similar-concept subjects never sit back-to-back in the same block: <strong>ENG ↔ KIS</strong> and <strong>MAT ↔ CHE / BIO/PHY</strong>.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <h2 class="text-sm font-semibold text-slate-900 mb-2">Weekly Capacity Check</h2>
+            <div id="capacitySummary" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editable Lesson Allocations -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Weekly Lesson Allocation</h2>
+            <p class="text-xs text-slate-500">Adjust lessons/week per subject, then click <strong>Auto-Generate</strong> to rebuild the timetable.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openAddSubjectModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+              + Add Subject
+            </button>
+            <button type="button" onclick="resetDefaults()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+              Reset All Defaults
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Code</th>
+                <th class="px-4 py-2.5">Subject</th>
+                <th class="px-4 py-2.5 text-center">Stream(s)</th>
+                <th class="px-4 py-2.5 text-center">Total Lessons</th>
+                <th class="px-4 py-2.5 text-center">Double Lesson</th>
+                <th class="px-4 py-2.5">Stroking Group</th>
+                <th class="px-4 py-2.5 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="allocationsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CONFLICT AUDIT -->
+    <section id="tab-audit" class="tab-panel hidden space-y-4">
+      <div id="auditSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Detailed Constraint Findings</h2>
+          <button type="button" onclick="regenerateSchedule()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">Re-run Auto-Generate →</button>
+        </div>
+        <div id="auditDetailsList" class="p-4 space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Slot Modal -->
+  <div id="slotModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="slotModalTitle" class="text-sm font-bold text-slate-900">Edit Lesson Slot</h3>
+          <p id="slotModalSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeSlotModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="slotSubjectSelect" class="block text-xs font-semibold text-slate-700 mb-1">Subject / Block</label>
+          <select id="slotSubjectSelect" onchange="onModalSubjectChange()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div id="slotTeacherArea" class="space-y-2"></div>
+        <div id="slotSyncNotice" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800"></div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" id="slotDoubleCheck" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Mark as part of a Double Lesson</span>
+        </label>
+        <div id="slotConflictPreview" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button type="button" onclick="clearSlot()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer">
+          Clear Slot
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeSlotModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveSlotModal()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">Save Slot</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Teacher Modal -->
+  <div id="teacherModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="teacherModalTitle" class="text-sm font-bold text-slate-900">Add Teacher</h3>
+        <button type="button" onclick="closeTeacherModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="tmNumber" class="block text-xs font-semibold text-slate-700 mb-1">Number</label>
+            <input id="tmNumber" type="text" maxlength="4" placeholder="21" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="col-span-2">
+            <label for="tmLabel" class="block text-xs font-semibold text-slate-700 mb-1">Teacher Label / Name</label>
+            <input id="tmLabel" type="text" placeholder="e.g., Teacher 21 (ENG)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Subjects Taught</label>
+          <div id="tmSubjectsGrid" class="grid grid-cols-3 gap-1.5 text-xs"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="tmFreeMorning" class="block text-xs font-semibold text-slate-700 mb-1">Free Morning</label>
+            <select id="tmFreeMorning" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label for="tmFreeAfternoon" class="block text-xs font-semibold text-slate-700 mb-1">Free Afternoon</label>
+            <select id="tmFreeAfternoon" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeTeacherModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveTeacherModal()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">Save Teacher</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Subject Modal -->
+  <div id="subjectModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Add Subject</h3>
+        <button type="button" onclick="closeSubjectModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="smCode" class="block text-xs font-semibold text-slate-700 mb-1">Code</label>
+            <input id="smCode" type="text" maxlength="6" placeholder="FRE" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="col-span-2">
+            <label for="smName" class="block text-xs font-semibold text-slate-700 mb-1">Subject Name</label>
+            <input id="smName" type="text" placeholder="e.g., French" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="smStreams" class="block text-xs font-semibold text-slate-700 mb-1">Stream(s)</label>
+            <select id="smStreams" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="BOTH">Both (ST &amp; SS)</option>
+              <option value="ST">STEM (ST Only)</option>
+              <option value="SS">Social Science (SS Only)</option>
+            </select>
+          </div>
+          <div>
+            <label for="smLessons" class="block text-xs font-semibold text-slate-700 mb-1">Lessons / Week</label>
+            <input id="smLessons" type="number" min="1" max="10" value="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" id="smDouble" class="rounded border-slate-300 text-violet-600 focus:ring-violet-500" />
+          <span>Include 1 Double Lesson per week (requires 2+ lessons)</span>
+        </label>
+        <div>
+          <label for="smTeacher" class="block text-xs font-semibold text-slate-700 mb-1">Default Assigned Teacher</label>
+          <select id="smTeacher" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeSubjectModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveSubjectModal()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">Add Subject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit School Header Modal -->
+  <div id="schoolInfoModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Edit School Header</h3>
+        <button type="button" onclick="closeSchoolInfoModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div>
+          <label for="siName" class="block text-xs font-semibold text-slate-700 mb-1">School Name / Heading</label>
+          <input id="siName" type="text" maxlength="80" placeholder="e.g., Juja Senior School" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="siBadge" class="block text-xs font-semibold text-slate-700 mb-1">Badge / Term Label</label>
+          <input id="siBadge" type="text" maxlength="40" placeholder="e.g., Term 1 · 2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="siSubtitle" class="block text-xs font-semibold text-slate-700 mb-1">Subtitle / Motto</label>
+          <input id="siSubtitle" type="text" maxlength="120" placeholder="e.g., Striving for Excellence" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeSchoolInfoModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveSchoolInfoModal()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">Save Header</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & BELL SCHEDULE
+    // =========================================================================
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const GRADES = [10, 11, 12];
+    const CLASSES = [
+      { id: '10ST', grade: 10, stream: 'ST', label: 'Grade 10 ST', short: '10 ST', partner: '10SS' },
+      { id: '10SS', grade: 10, stream: 'SS', label: 'Grade 10 SS', short: '10 SS', partner: '10ST' },
+      { id: '11ST', grade: 11, stream: 'ST', label: 'Grade 11 ST', short: '11 ST', partner: '11SS' },
+      { id: '11SS', grade: 11, stream: 'SS', label: 'Grade 11 SS', short: '11 SS', partner: '11ST' },
+      { id: '12ST', grade: 12, stream: 'ST', label: 'Grade 12 ST', short: '12 ST', partner: '12SS' },
+      { id: '12SS', grade: 12, stream: 'SS', label: 'Grade 12 SS', short: '12 SS', partner: '12ST' }
+    ];
+
+    function createDefaultBellConfig() {
+      return {
+        startTime: '08:00',
+        lessonDuration: 40,
+        breaks: {
+          afterL2: { label: 'Short Break', duration: 10 },
+          afterL4: { label: 'Tea Break', duration: 30 },
+          afterL6: { label: 'Lunch Break', duration: 30 },
+          prep:    { label: 'Prep Hour', duration: 60, isPrep: true },
+          afterPrep: { label: 'Short Break', duration: 10 }
+        }
+      };
+    }
+
+    function formatMinutes(totalMin) {
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const hh = Math.floor(m / 60);
+      const mm = m % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function formatMinutes12h(totalMin) {
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const hh = Math.floor(m / 60);
+      const mm = m % 60;
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 || 12;
+      return `${h12}:${String(mm).padStart(2, '0')} ${ampm}`;
+    }
+
+    function buildTimeline(cfg) {
+      const [sh, sm] = (cfg.startTime || '08:00').split(':').map(Number);
+      let cursor = (isNaN(sh) ? 8 : sh) * 60 + (isNaN(sm) ? 0 : sm);
+      const lDur = Math.max(20, Math.min(90, Number(cfg.lessonDuration) || 40));
+      const out = [];
+
+      const pushLesson = (period, half) => {
+        const s = cursor;
+        cursor += lDur;
+        out.push({ type: 'lesson', period, label: `L${period + 1}`, time: `${formatMinutes(s)}–${formatMinutes(cursor)}`, duration: lDur, half });
+      };
+      const pushBreak = (key) => {
+        const b = cfg.breaks[key];
+        const d = Math.max(0, Math.min(180, Number(b.duration) || 0));
+        if (d === 0) return;
+        const s = cursor;
+        cursor += d;
+        out.push({ type: 'break', key, label: b.label, duration: `${d} min`, rawDuration: d, time: `${formatMinutes(s)}–${formatMinutes(cursor)}`, isPrep: !!b.isPrep });
+      };
+
+      pushLesson(0, 'AM');
+      pushLesson(1, 'AM');
+      pushBreak('afterL2');
+      pushLesson(2, 'AM');
+      pushLesson(3, 'AM');
+      pushBreak('afterL4');
+      pushLesson(4, 'PM');
+      pushLesson(5, 'PM');
+      pushBreak('afterL6');
+      pushBreak('prep');
+      pushBreak('afterPrep');
+      pushLesson(6, 'PM');
+      pushLesson(7, 'PM');
+      return { items: out, startMin: (isNaN(sh) ? 8 : sh) * 60 + (isNaN(sm) ? 0 : sm), endMin: cursor };
+    }
+
+    let TIMELINE = buildTimeline(createDefaultBellConfig()).items;
+    let PERIOD_TIMES = TIMELINE.filter(t => t.type === 'lesson').map(t => t.time);
+
+    function syncTimelineFromState() {
+      const built = buildTimeline(state.bellConfig);
+      TIMELINE = built.items;
+      PERIOD_TIMES = TIMELINE.filter(t => t.type === 'lesson').map(t => t.time);
+      return built;
+    }
+
+    // Strict P.E. rule: must be followed by a break, never after a break, never L7 or L8
+    const VALID_PE_PERIODS = [1, 3, 5]; // L2 (before Short Break), L4 (before Tea Break), L6 (before Lunch Break)
+
+    // Similar-concept subject groups that must never follow each other in consecutive unbroken periods
+    const CONCEPT_GROUPS = [
+      { id: 'LANG', label: 'Languages (ENG / KIS)', codes: ['ENG', 'KIS'] },
+      { id: 'STEM', label: 'Maths & Sciences (MAT / CHE / BIO/PHY)', codes: ['MAT', 'CHE', 'BIO_PHY'] }
+    ];
+
+    function getAdjacentPeriod(p) {
+      for (const [p1, p2] of DOUBLE_PAIRS) {
+        if (p === p1) return p2;
+        if (p === p2) return p1;
+      }
+      return -1;
+    }
+
+    function hasConceptConflict(codeA, codeB) {
+      if (!codeA || !codeB || codeA === codeB) return false;
+      for (const grp of CONCEPT_GROUPS) {
+        if (grp.codes.includes(codeA) && grp.codes.includes(codeB)) return true;
+      }
+      return false;
+    }
+    // Valid consecutive double-lesson pairs (never crossing a break)
+    const DOUBLE_PAIRS = [[0, 1], [2, 3], [4, 5], [6, 7]];
+    const AM_PERIODS = [0, 1, 2, 3];
+    const PM_PERIODS = [4, 5, 6, 7];
+
+    // Subject color palette (readable, high contrast, print friendly)
+    const SUBJECT_STYLES = {
+      ENG: 'bg-blue-50 border-blue-200 text-blue-900',
+      KIS: 'bg-teal-50 border-teal-200 text-teal-900',
+      MAT: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+      CHE: 'bg-cyan-50 border-cyan-200 text-cyan-900',
+      BIO_PHY: 'bg-violet-50 border-violet-300 text-violet-950',
+      AGR_BIZ: 'bg-amber-50 border-amber-300 text-amber-950',
+      BIZ_GEO: 'bg-amber-50 border-amber-300 text-amber-950',
+      CRE: 'bg-rose-50 border-rose-200 text-rose-900',
+      HIS: 'bg-orange-50 border-orange-200 text-orange-900',
+      CSL: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+      ICT: 'bg-sky-50 border-sky-200 text-sky-900',
+      PE: 'bg-lime-50 border-lime-300 text-lime-900',
+      PPI: 'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-900',
+      PST: 'bg-slate-100 border-slate-300 text-slate-800'
+    };
+
+    const SINGLE_SUBJECT_CODES = ['ENG', 'KIS', 'MAT', 'CHE', 'BIO', 'PHY', 'AGR', 'BIZ', 'GEO', 'CRE', 'HIS', 'CSL', 'ICT', 'PE', 'PPI', 'PST'];
+
+    const SUBJECT_NAMES = {
+      ENG: 'English',
+      KIS: 'Kiswahili',
+      MAT: 'Mathematics',
+      CHE: 'Chemistry',
+      BIO: 'Biology',
+      PHY: 'Physics',
+      AGR: 'Agriculture',
+      BIZ: 'Business',
+      GEO: 'Geography',
+      CRE: 'CRE',
+      HIS: 'History',
+      CSL: 'Community Service Learning',
+      ICT: 'ICT',
+      PE: 'P.E.',
+      PPI: 'PPI',
+      PST: 'Personal Study',
+      BIO_PHY: 'Biology / Physics',
+      AGR_BIZ: 'Agriculture / Business',
+      BIZ_GEO: 'Business / Geography'
+    };
+
+    // =========================================================================
+    // DEFAULT STATE FACTORY
+    // =========================================================================
+    function createDefaultAllocations() {
+      return [
+        { code: 'ENG', name: 'English', streams: ['ST', 'SS'], lessons: 5, hasDouble: false, stroke: '—' },
+        { code: 'KIS', name: 'Kiswahili', streams: ['ST', 'SS'], lessons: 5, hasDouble: false, stroke: '—' },
+        { code: 'MAT', name: 'Mathematics', streams: ['ST', 'SS'], lessons: 5, hasDouble: false, stroke: '—' },
+        { code: 'CHE', name: 'Chemistry', streams: ['ST'], lessons: 5, hasDouble: true, stroke: '—' },
+        { code: 'BIO', name: 'Biology', streams: ['ST'], lessons: 5, hasDouble: true, stroke: 'BIO/PHY (ST)' },
+        { code: 'PHY', name: 'Physics', streams: ['ST'], lessons: 5, hasDouble: true, stroke: 'BIO/PHY (ST)' },
+        { code: 'AGR', name: 'Agriculture', streams: ['ST'], lessons: 5, hasDouble: false, stroke: 'AGR/BIZ/GEO (ST+SS)' },
+        { code: 'BIZ', name: 'Business', streams: ['ST', 'SS'], lessons: 5, hasDouble: false, stroke: 'AGR/BIZ/GEO (ST+SS)' },
+        { code: 'GEO', name: 'Geography', streams: ['SS'], lessons: 5, hasDouble: false, stroke: 'AGR/BIZ/GEO (ST+SS)' },
+        { code: 'CRE', name: 'CRE', streams: ['SS'], lessons: 5, hasDouble: false, stroke: '—' },
+        { code: 'HIS', name: 'History', streams: ['SS'], lessons: 5, hasDouble: false, stroke: '—' },
+        { code: 'CSL', name: 'Community Service Learning', streams: ['ST', 'SS'], lessons: 3, hasDouble: false, stroke: '—' },
+        { code: 'ICT', name: 'ICT', streams: ['ST'], lessons: 2, hasDouble: false, stroke: '—' },
+        { code: 'PE', name: 'P.E.', streams: ['ST', 'SS'], lessons: 2, hasDouble: false, stroke: '—' },
+        { code: 'PPI', name: 'PPI', streams: ['ST'], lessons: 1, hasDouble: false, stroke: '—' },
+        { code: 'PST', name: 'Personal Study', streams: ['ST', 'SS'], lessons: 1, hasDouble: false, stroke: '—' }
+      ];
+    }
+
+    function createDefaultTeachers() {
+      return [
+        { id: 't01', number: '01', label: 'Staff 01 · English (ST)', subjects: ['ENG'], freeMorning: 0, freeAfternoon: 2 },
+        { id: 't02', number: '02', label: 'Staff 02 · English (SS)', subjects: ['ENG'], freeMorning: 1, freeAfternoon: 3 },
+        { id: 't03', number: '03', label: 'Staff 03 · Kiswahili (ST)', subjects: ['KIS'], freeMorning: 2, freeAfternoon: 4 },
+        { id: 't04', number: '04', label: 'Staff 04 · Kiswahili (SS)', subjects: ['KIS'], freeMorning: 3, freeAfternoon: 0 },
+        { id: 't05', number: '05', label: 'Staff 05 · Maths (ST)', subjects: ['MAT'], freeMorning: 4, freeAfternoon: 1 },
+        { id: 't06', number: '06', label: 'Staff 06 · Maths (SS)', subjects: ['MAT'], freeMorning: 0, freeAfternoon: 3 },
+        { id: 't07', number: '07', label: 'Staff 07 · Chemistry', subjects: ['CHE'], freeMorning: 1, freeAfternoon: 4 },
+        { id: 't08', number: '08', label: 'Staff 08 · Biology', subjects: ['BIO'], freeMorning: 2, freeAfternoon: 0 },
+        { id: 't09', number: '09', label: 'Staff 09 · Physics', subjects: ['PHY'], freeMorning: 2, freeAfternoon: 0 },
+        { id: 't10', number: '10', label: 'Staff 10 · Agriculture', subjects: ['AGR'], freeMorning: 3, freeAfternoon: 1 },
+        { id: 't11', number: '11', label: 'Staff 11 · Business (ST)', subjects: ['BIZ'], freeMorning: 3, freeAfternoon: 1 },
+        { id: 't12', number: '12', label: 'Staff 12 · Business (SS)', subjects: ['BIZ'], freeMorning: 3, freeAfternoon: 1 },
+        { id: 't13', number: '13', label: 'Staff 13 · Geography', subjects: ['GEO'], freeMorning: 3, freeAfternoon: 1 },
+        { id: 't14', number: '14', label: 'Staff 14 · CRE', subjects: ['CRE'], freeMorning: 4, freeAfternoon: 2 },
+        { id: 't15', number: '15', label: 'Staff 15 · History', subjects: ['HIS'], freeMorning: 0, freeAfternoon: 4 },
+        { id: 't16', number: '16', label: 'Staff 16 · CSL', subjects: ['CSL'], freeMorning: 1, freeAfternoon: 2 },
+        { id: 't17', number: '17', label: 'Staff 17 · ICT', subjects: ['ICT'], freeMorning: 2, freeAfternoon: 3 },
+        { id: 't18', number: '18', label: 'Staff 18 · P.E.', subjects: ['PE'], freeMorning: 3, freeAfternoon: 4 },
+        { id: 't19', number: '19', label: 'Staff 19 · PPI', subjects: ['PPI'], freeMorning: 4, freeAfternoon: 0 },
+        { id: 't20', number: '20', label: 'Staff 20 · Study Supv.', subjects: ['PST'], freeMorning: 0, freeAfternoon: 1 }
+      ];
+    }
+
+    function createDefaultAssignments() {
+      return {
+        '10ST': { ENG: 't01', KIS: 't03', MAT: 't05', CHE: 't07', BIO: 't08', PHY: 't09', AGR: 't10', BIZ: 't11', CSL: 't16', ICT: 't17', PE: 't18', PPI: 't19', PST: 't20' },
+        '11ST': { ENG: 't01', KIS: 't03', MAT: 't05', CHE: 't07', BIO: 't08', PHY: 't09', AGR: 't10', BIZ: 't11', CSL: 't16', ICT: 't17', PE: 't18', PPI: 't19', PST: 't20' },
+        '12ST': { ENG: 't01', KIS: 't03', MAT: 't05', CHE: 't07', BIO: 't08', PHY: 't09', AGR: 't10', BIZ: 't11', CSL: 't16', ICT: 't17', PE: 't18', PPI: 't19', PST: 't20' },
+        '10SS': { ENG: 't02', KIS: 't04', MAT: 't06', BIZ: 't12', GEO: 't13', CRE: 't14', HIS: 't15', CSL: 't16', PE: 't18', PST: 't20' },
+        '11SS': { ENG: 't02', KIS: 't04', MAT: 't06', BIZ: 't12', GEO: 't13', CRE: 't14', HIS: 't15', CSL: 't16', PE: 't18', PST: 't20' },
+        '12SS': { ENG: 't02', KIS: 't04', MAT: 't06', BIZ: 't12', GEO: 't13', CRE: 't14', HIS: 't15', CSL: 't16', PE: 't18', PST: 't20' }
+      };
+    }
+
+    function createEmptyTimetable() {
+      const tt = {};
+      CLASSES.forEach(c => {
+        tt[c.id] = Array.from({ length: 5 }, () => Array(8).fill(null));
+      });
+      return tt;
+    }
+
+    const STORAGE_KEY = 'senior_school_timetabler_v1';
+
+    let state = {
+      activeTab: 'class',
+      selectedClass: '10ST',
+      selectedTeacher: 't01',
+      schoolInfo: {
+        name: 'Senior School Timetabler',
+        badge: 'Grades 10–12 · ST & SS',
+        subtitle: '8 lessons/day · 40 min each · Stroking & teacher collision control'
+      },
+      combinedBiz: false,
+      bellConfig: createDefaultBellConfig(),
+      allocations: createDefaultAllocations(),
+      teachers: createDefaultTeachers(),
+      assignments: createDefaultAssignments(),
+      timetable: createEmptyTimetable()
+    };
+
+    let editingSlot = null;
+    let editingTeacherId = null;
+
+    // =========================================================================
+    // PERSISTENCE
+    // =========================================================================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          schoolInfo: state.schoolInfo,
+          combinedBiz: state.combinedBiz,
+          bellConfig: state.bellConfig,
+          allocations: state.allocations,
+          teachers: state.teachers,
+          assignments: state.assignments,
+          timetable: state.timetable
+        }));
+      } catch (e) { /* storage unavailable in private mode */ }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.teachers && parsed.timetable && parsed.allocations && parsed.assignments) {
+          if (parsed.schoolInfo && parsed.schoolInfo.name) state.schoolInfo = parsed.schoolInfo;
+          state.combinedBiz = !!parsed.combinedBiz;
+          if (parsed.bellConfig && parsed.bellConfig.breaks) {
+            state.bellConfig = parsed.bellConfig;
+            syncTimelineFromState();
+          }
+          state.allocations = parsed.allocations;
+          state.teachers = parsed.teachers;
+          state.assignments = parsed.assignments;
+          state.timetable = parsed.timetable;
+          return true;
+        }
+      } catch (e) { /* ignore corrupt cache */ }
+      return false;
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function getTeacherById(id) {
+      return state.teachers.find(t => t.id === id) || null;
+    }
+
+    function getTeacherNum(id) {
+      const t = getTeacherById(id);
+      return t ? t.number : '??';
+    }
+
+    function getAlloc(code) {
+      return state.allocations.find(a => a.code === code) || { code, name: SUBJECT_NAMES[code] || code, streams: [], lessons: 0, hasDouble: false, stroke: '—' };
+    }
+
+    function hasAlloc(code) {
+      return state.allocations.some(a => a.code === code);
+    }
+
+    function getSubjectName(code) {
+      const a = state.allocations.find(x => x.code === code);
+      if (a) return a.name;
+      return SUBJECT_NAMES[code] || code;
+    }
+
+    const CUSTOM_PALETTE = [
+      'bg-indigo-50 border-indigo-200 text-indigo-900',
+      'bg-pink-50 border-pink-200 text-pink-900',
+      'bg-purple-50 border-purple-200 text-purple-900',
+      'bg-emerald-50 border-emerald-200 text-emerald-900',
+      'bg-cyan-50 border-cyan-200 text-cyan-900',
+      'bg-orange-50 border-orange-200 text-orange-900'
+    ];
+
+    function getSubjectStyle(code) {
+      if (SUBJECT_STYLES[code]) return SUBJECT_STYLES[code];
+      let hash = 0;
+      for (let i = 0; i < code.length; i++) hash = (hash * 31 + code.charCodeAt(i)) % CUSTOM_PALETTE.length;
+      return CUSTOM_PALETTE[Math.abs(hash)];
+    }
+
+    const BLOCK_MEMBER_CODES = ['BIO', 'PHY', 'AGR', 'BIZ', 'GEO'];
+
+    function isTeacherOff(teacherId, day, period) {
+      const t = getTeacherById(teacherId);
+      if (!t) return false;
+      if (t.freeMorning === day && AM_PERIODS.includes(period)) return true;
+      if (t.freeAfternoon === day && PM_PERIODS.includes(period)) return true;
+      return false;
+    }
+
+    function getSlotTeachers(slot) {
+      if (!slot || !slot.teachers) return [];
+      return [...new Set(slot.teachers.filter(Boolean))];
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition ${
+        isError ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // CONSTRAINT-SATISFYING TIMETABLE GENERATOR
+    // =========================================================================
+    function generateTimetable() {
+      const MAX_RESTARTS = 60;
+
+      for (let attempt = 0; attempt < MAX_RESTARTS; attempt++) {
+        const tt = createEmptyTimetable();
+        // teacherBusy[teacherId][day][period] = count of distinct sessions
+        // (combined business counts as 1 session across ST & SS of the same grade)
+        const busyKey = (tid, d, p) => `${tid}:${d}:${p}`;
+        const busyMap = new Set();
+
+        const canUseTeachers = (tids, d, p) => {
+          const uniq = [...new Set(tids.filter(Boolean))];
+          for (const tid of uniq) {
+            if (isTeacherOff(tid, d, p)) return false;
+            if (busyMap.has(busyKey(tid, d, p))) return false;
+          }
+          return true;
+        };
+
+        const markTeachers = (tids, d, p) => {
+          const uniq = [...new Set(tids.filter(Boolean))];
+          for (const tid of uniq) busyMap.add(busyKey(tid, d, p));
+        };
+
+        const unmarkTeachers = (tids, d, p) => {
+          const uniq = [...new Set(tids.filter(Boolean))];
+          for (const tid of uniq) busyMap.delete(busyKey(tid, d, p));
+        };
+
+        // Build tasks ordered from MOST constrained to LEAST constrained
+        const tasks = [];
+
+        // 1. Cross-stream AGR/BIZ/GEO block per grade (touches 2 classes + 3-4 teachers simultaneously!)
+        const bizGeoAlloc = Math.max(
+          hasAlloc('AGR') ? getAlloc('AGR').lessons : 0,
+          hasAlloc('BIZ') ? getAlloc('BIZ').lessons : 0,
+          hasAlloc('GEO') ? getAlloc('GEO').lessons : 0
+        );
+        if (bizGeoAlloc > 0) {
+          GRADES.forEach(g => {
+            const stId = `${g}ST`;
+            const ssId = `${g}SS`;
+            const stT = [state.assignments[stId].AGR || '', state.assignments[stId].BIZ || ''];
+            const ssT = [state.assignments[ssId].BIZ || '', state.assignments[ssId].GEO || ''];
+            const allT = [...new Set([...stT, ...ssT])];
+            for (let i = 0; i < bizGeoAlloc; i++) {
+              tasks.push({
+                kind: 'block_abg',
+                grade: g,
+                stId,
+                ssId,
+                stTeachers: stT,
+                ssTeachers: ssT,
+                allTeachers: allT,
+                isDouble: false,
+                priority: 100
+              });
+            }
+          });
+        }
+
+        // 2. BIO/PHY Double lesson (ST)
+        const bioAlloc = getAlloc('BIO');
+        const phyAlloc = getAlloc('PHY');
+        const bpTotal = Math.max(bioAlloc.lessons, phyAlloc.lessons);
+        const bpHasDouble = (bioAlloc.hasDouble || phyAlloc.hasDouble) && bpTotal >= 2;
+        const bpSingles = bpHasDouble ? bpTotal - 2 : bpTotal;
+
+        GRADES.forEach(g => {
+          const stId = `${g}ST`;
+          const tids = [state.assignments[stId].BIO || '', state.assignments[stId].PHY || ''];
+          if (bpHasDouble) {
+            tasks.push({ kind: 'bio_phy', classId: stId, teachers: tids, isDouble: true, priority: 95 });
+          }
+          for (let i = 0; i < bpSingles; i++) {
+            tasks.push({ kind: 'bio_phy', classId: stId, teachers: tids, isDouble: false, priority: 80 });
+          }
+        });
+
+        // 3. Chemistry & all remaining non-block subjects dynamically from state.allocations
+        CLASSES.forEach(cls => {
+          state.allocations.forEach(alloc => {
+            if (BLOCK_MEMBER_CODES.includes(alloc.code)) return;
+            if (!alloc.streams.includes(cls.stream)) return;
+            if (alloc.lessons <= 0) return;
+            const code = alloc.code;
+            const tid = state.assignments[cls.id][code] || '';
+            let count = alloc.lessons;
+            const useDbl = alloc.hasDouble && count >= 2;
+            if (useDbl) {
+              tasks.push({
+                kind: 'single',
+                classId: cls.id,
+                code,
+                teachers: tid ? [tid] : [],
+                isDouble: true,
+                priority: code === 'CHE' ? 90 : 85
+              });
+              count -= 2;
+            }
+            for (let i = 0; i < count; i++) {
+              const prio = code === 'PE' ? 105 : (alloc.lessons >= 5 ? 55 : alloc.lessons >= 3 ? 40 : 25);
+              tasks.push({
+                kind: 'single',
+                classId: cls.id,
+                code,
+                teachers: tid ? [tid] : [],
+                isDouble: false,
+                priority: prio
+              });
+            }
+          });
+        });
+
+        // Helper: count occurrences of a subject/block on a given day for a class
+        const dayCount = (classId, code, d) => {
+          let n = 0;
+          for (let p = 0; p < 8; p++) {
+            if (tt[classId][d][p] && tt[classId][d][p].code === code) n++;
+          }
+          return n;
+        };
+
+        // Helper: count total lessons placed on a day for a class (keeps days balanced)
+        const dayLoad = (classId, d) => {
+          let n = 0;
+          for (let p = 0; p < 8; p++) if (tt[classId][d][p]) n++;
+          return n;
+        };
+
+        // Group tasks by priority desc, shuffle within priority band for variety
+        tasks.sort((a, b) => b.priority - a.priority || (Math.random() - 0.5));
+
+        let unplaced = 0;
+
+        for (const task of tasks) {
+          let placed = false;
+
+          if (task.kind === 'block_abg') {
+            const candidates = [];
+            for (let d = 0; d < 5; d++) {
+              const cnt = dayCount(task.stId, 'AGR_BIZ', d);
+              const load = dayLoad(task.stId, d) + dayLoad(task.ssId, d);
+              for (let p = 0; p < 8; p++) {
+                if (tt[task.stId][d][p] || tt[task.ssId][d][p]) continue;
+                if (!canUseTeachers(task.allTeachers, d, p)) continue;
+                // Prefer 1 per day, balanced daily load, slight preference for morning/midday
+                const score = cnt * 100 + load * 2 + (Math.random() * 5);
+                candidates.push({ d, p, score });
+              }
+            }
+            candidates.sort((a, b) => a.score - b.score);
+            if (candidates.length > 0) {
+              const { d, p } = candidates[0];
+              tt[task.stId][d][p] = {
+                code: 'AGR_BIZ',
+                label: 'AGR / BIZ',
+                strokeGroup: 'ABG',
+                teachers: task.stTeachers.slice(),
+                isDouble: false
+              };
+              tt[task.ssId][d][p] = {
+                code: 'BIZ_GEO',
+                label: 'BIZ / GEO',
+                strokeGroup: 'ABG',
+                teachers: task.ssTeachers.slice(),
+                isDouble: false
+              };
+              markTeachers(task.allTeachers, d, p);
+              placed = true;
+            }
+          } else if (task.isDouble) {
+            const code = task.kind === 'bio_phy' ? 'BIO_PHY' : task.code;
+            const candidates = [];
+            for (let d = 0; d < 5; d++) {
+              const cnt = dayCount(task.classId, code, d);
+              const load = dayLoad(task.classId, d);
+              for (const [p1, p2] of DOUBLE_PAIRS) {
+                if (tt[task.classId][d][p1] || tt[task.classId][d][p2]) continue;
+                if (!canUseTeachers(task.teachers, d, p1) || !canUseTeachers(task.teachers, d, p2)) continue;
+                const score = cnt * 200 + load * 3 + (p1 === 0 || p1 === 2 ? 0 : p1 === 4 ? 1 : 4) + (Math.random() * 4);
+                candidates.push({ d, p1, p2, score });
+              }
+            }
+            candidates.sort((a, b) => a.score - b.score);
+            if (candidates.length > 0) {
+              const { d, p1, p2 } = candidates[0];
+              const cell = {
+                code,
+                label: code === 'BIO_PHY' ? 'BIO / PHY' : code,
+                strokeGroup: code === 'BIO_PHY' ? 'BP' : null,
+                teachers: task.teachers.slice(),
+                isDouble: true
+              };
+              tt[task.classId][d][p1] = { ...cell, teachers: cell.teachers.slice() };
+              tt[task.classId][d][p2] = { ...cell, teachers: cell.teachers.slice() };
+              markTeachers(task.teachers, d, p1);
+              markTeachers(task.teachers, d, p2);
+              placed = true;
+            }
+          } else {
+            const code = task.kind === 'bio_phy' ? 'BIO_PHY' : task.code;
+            const candidates = [];
+            const allowedPeriods = code === 'PE' ? VALID_PE_PERIODS : [0, 1, 2, 3, 4, 5, 6, 7];
+            for (let d = 0; d < 5; d++) {
+              const cnt = dayCount(task.classId, code, d);
+              const load = dayLoad(task.classId, d);
+              for (const p of allowedPeriods) {
+                if (tt[task.classId][d][p]) continue;
+                if (!canUseTeachers(task.teachers, d, p)) continue;
+                // Check adjacent unbroken slot for similar-concept subjects (e.g., ENG/KIS, MAT/SCI)
+                const adjP = getAdjacentPeriod(p);
+                const adjCell = adjP >= 0 ? tt[task.classId][d][adjP] : null;
+                const conceptClash = adjCell && hasConceptConflict(code, adjCell.code);
+                if (conceptClash) continue;
+                // Avoid placing a single of the same subject on the same day as its double
+                const hasDoubleSameDay = Array.from({ length: 8 }, (_, k) => tt[task.classId][d][k])
+                  .some(c => c && c.code === code && c.isDouble);
+                const score = cnt * 120 + (hasDoubleSameDay ? 150 : 0) + load * 2 + (Math.random() * 5);
+                candidates.push({ d, p, score });
+              }
+            }
+            candidates.sort((a, b) => a.score - b.score);
+            if (candidates.length > 0) {
+              const { d, p } = candidates[0];
+              tt[task.classId][d][p] = {
+                code,
+                label: code === 'BIO_PHY' ? 'BIO / PHY' : code,
+                strokeGroup: code === 'BIO_PHY' ? 'BP' : null,
+                teachers: task.teachers.slice(),
+                isDouble: false
+              };
+              markTeachers(task.teachers, d, p);
+              placed = true;
+            }
+          }
+
+          if (!placed) unplaced++;
+        }
+
+        if (unplaced === 0) {
+          state.timetable = tt;
+          saveState();
+          return { ok: true, unplaced: 0, attempts: attempt + 1 };
+        }
+        // Keep best partial on final attempt
+        if (attempt === MAX_RESTARTS - 1) {
+          state.timetable = tt;
+          saveState();
+          return { ok: false, unplaced, attempts: attempt + 1 };
+        }
+      }
+    }
+
+    // =========================================================================
+    // LIVE CONFLICT & CONSTRAINT AUDIT
+    // =========================================================================
+    function runAudit() {
+      const collisions = []; // { day, period, teacherId, classes: [] }
+      const offDutyViolations = [];
+      const doubleIssues = [];
+      const strokeIssues = [];
+      const allocIssues = [];
+
+      // 1 & 4: Check collisions and free morning/afternoon violations
+      for (let d = 0; d < 5; d++) {
+        for (let p = 0; p < 8; p++) {
+          // Map teacherId -> list of { classId, code, strokeGroup, grade }
+          const usage = {};
+          CLASSES.forEach(cls => {
+            const cell = state.timetable[cls.id][d][p];
+            if (!cell) return;
+            getSlotTeachers(cell).forEach(tid => {
+              if (!usage[tid]) usage[tid] = [];
+              usage[tid].push({ classId: cls.id, grade: cls.grade, code: cell.code, strokeGroup: cell.strokeGroup });
+            });
+          });
+
+          Object.entries(usage).forEach(([tid, list]) => {
+            if (isTeacherOff(tid, d, p)) {
+              offDutyViolations.push({
+                day: d,
+                period: p,
+                teacherId: tid,
+                classes: list.map(x => x.classId)
+              });
+            }
+            if (list.length > 1) {
+              // Allow combined Business class if toggle is ON and both are ABG block of the same grade
+              const isAllowedCombined = state.combinedBiz &&
+                list.length === 2 &&
+                list[0].strokeGroup === 'ABG' &&
+                list[1].strokeGroup === 'ABG' &&
+                list[0].grade === list[1].grade &&
+                list[0].classId !== list[1].classId;
+              if (!isAllowedCombined) {
+                collisions.push({
+                  day: d,
+                  period: p,
+                  teacherId: tid,
+                  classes: list.map(x => `${x.classId} (${x.code})`)
+                });
+              }
+            }
+          });
+        }
+      }
+
+      // 2: Double lessons integrity (CHE, BIO_PHY in ST)
+      GRADES.forEach(g => {
+        const stId = `${g}ST`;
+        const checks = [
+          { code: 'CHE', needed: getAlloc('CHE').hasDouble },
+          { code: 'BIO_PHY', needed: getAlloc('BIO').hasDouble || getAlloc('PHY').hasDouble }
+        ];
+        checks.forEach(({ code, needed }) => {
+          if (!needed) return;
+          let validPairs = 0;
+          let dblCells = 0;
+          for (let d = 0; d < 5; d++) {
+            for (let p = 0; p < 8; p++) {
+              const c = state.timetable[stId][d][p];
+              if (c && c.code === code && c.isDouble) dblCells++;
+            }
+            DOUBLE_PAIRS.forEach(([p1, p2]) => {
+              const c1 = state.timetable[stId][d][p1];
+              const c2 = state.timetable[stId][d][p2];
+              if (c1 && c2 && c1.code === code && c2.code === code && c1.isDouble && c2.isDouble) {
+                validPairs++;
+              }
+            });
+          }
+          if (validPairs !== 1 || dblCells !== 2) {
+            doubleIssues.push({
+              classId: stId,
+              code,
+              message: `${stId} ${SUBJECT_NAMES[code] || code}: expected 1 unbroken double lesson (2 cells), found ${validPairs} valid pair(s) / ${dblCells} marked cell(s).`
+            });
+          }
+        });
+      });
+
+      // 3: Stroking sync across ST & SS for AGR/BIZ/GEO
+      GRADES.forEach(g => {
+        const stId = `${g}ST`;
+        const ssId = `${g}SS`;
+        for (let d = 0; d < 5; d++) {
+          for (let p = 0; p < 8; p++) {
+            const cSt = state.timetable[stId][d][p];
+            const cSs = state.timetable[ssId][d][p];
+            const stIsABG = !!(cSt && cSt.code === 'AGR_BIZ');
+            const ssIsABG = !!(cSs && cSs.code === 'BIZ_GEO');
+            if (stIsABG !== ssIsABG) {
+              strokeIssues.push({
+                day: d,
+                period: p,
+                grade: g,
+                message: `Grade ${g} ${DAY_SHORT[d]} L${p + 1}: AGR/BIZ/GEO block is out of sync between ${stId} and ${ssId}.`
+              });
+            }
+          }
+        }
+      });
+
+      // 5: Allocation counts (dynamic for added/removed subjects)
+      const bpExp = Math.max(hasAlloc('BIO') ? getAlloc('BIO').lessons : 0, hasAlloc('PHY') ? getAlloc('PHY').lessons : 0);
+      const abgExp = Math.max(hasAlloc('AGR') ? getAlloc('AGR').lessons : 0, hasAlloc('BIZ') ? getAlloc('BIZ').lessons : 0, hasAlloc('GEO') ? getAlloc('GEO').lessons : 0);
+
+      CLASSES.forEach(cls => {
+        const expected = {};
+        state.allocations.forEach(a => {
+          if (BLOCK_MEMBER_CODES.includes(a.code)) return;
+          if (!a.streams.includes(cls.stream)) return;
+          if (a.lessons > 0) expected[a.code] = a.lessons;
+        });
+        if (cls.stream === 'ST') {
+          if (bpExp > 0) expected.BIO_PHY = bpExp;
+          if (abgExp > 0) expected.AGR_BIZ = abgExp;
+        } else {
+          if (abgExp > 0) expected.BIZ_GEO = abgExp;
+        }
+
+        const actual = {};
+        for (let d = 0; d < 5; d++) {
+          for (let p = 0; p < 8; p++) {
+            const c = state.timetable[cls.id][d][p];
+            if (!c) continue;
+            actual[c.code] = (actual[c.code] || 0) + 1;
+          }
+        }
+        Object.entries(expected).forEach(([code, exp]) => {
+          const act = actual[code] || 0;
+          if (act !== exp) {
+            allocIssues.push({
+              classId: cls.id,
+              code,
+              expected: exp,
+              actual: act,
+              message: `${cls.label} ${getSubjectName(code)}: scheduled ${act}/${exp} lessons.`
+            });
+          }
+        });
+      });
+
+      // 6: P.E. rule (always before a break, never after a break, never L7 or L8) & Similar-concept spacing
+      const ruleIssues = [];
+      CLASSES.forEach(cls => {
+        for (let d = 0; d < 5; d++) {
+          for (let p = 0; p < 8; p++) {
+            const c = state.timetable[cls.id][d][p];
+            if (!c) continue;
+            if (c.code === 'PE' && !VALID_PE_PERIODS.includes(p)) {
+              ruleIssues.push({
+                kind: 'P.E. Rule',
+                message: `${cls.label} ${DAY_SHORT[d]} L${p + 1}: P.E. must be in L2, L4, or L6 (followed by a break, never after a break, never L7/L8).`
+              });
+            }
+          }
+          DOUBLE_PAIRS.forEach(([p1, p2]) => {
+            const c1 = state.timetable[cls.id][d][p1];
+            const c2 = state.timetable[cls.id][d][p2];
+            if (c1 && c2 && hasConceptConflict(c1.code, c2.code)) {
+              ruleIssues.push({
+                kind: 'Spacing',
+                message: `${cls.label} ${DAY_SHORT[d]} L${p1 + 1}–L${p2 + 1}: similar-concept subjects ${c1.label} and ${c2.label} should not follow each other.`
+              });
+            }
+          });
+        }
+      });
+
+      const totalIssues = collisions.length + offDutyViolations.length + doubleIssues.length + strokeIssues.length + allocIssues.length + ruleIssues.length;
+      return { collisions, offDutyViolations, doubleIssues, strokeIssues, allocIssues, ruleIssues, totalIssues };
+    }
+
+    function getCollisionCellSet(audit) {
+      const set = new Set();
+      audit.collisions.forEach(col => {
+        CLASSES.forEach(cls => {
+          const c = state.timetable[cls.id][col.day][col.period];
+          if (c && getSlotTeachers(c).includes(col.teacherId)) {
+            set.add(`${cls.id}:${col.day}:${col.period}`);
+          }
+        });
+      });
+      return set;
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderSchoolHeader() {
+      const info = state.schoolInfo || { name: 'Senior School Timetabler', badge: 'Grades 10–12 · ST & SS', subtitle: '' };
+      const tEl = document.getElementById('schoolTitleDisplay');
+      const bEl = document.getElementById('schoolBadgeDisplay');
+      const sEl = document.getElementById('schoolSubtitleDisplay');
+      if (tEl) tEl.textContent = info.name;
+      if (bEl) bEl.textContent = info.badge;
+      if (sEl) sEl.textContent = info.subtitle;
+      if (typeof document !== 'undefined') document.title = `${info.name} · ${info.badge}`;
+    }
+
+    function openSchoolInfoModal() {
+      const info = state.schoolInfo || { name: 'Senior School Timetabler', badge: 'Grades 10–12 · ST & SS', subtitle: '' };
+      document.getElementById('siName').value = info.name;
+      document.getElementById('siBadge').value = info.badge;
+      document.getElementById('siSubtitle').value = info.subtitle;
+      document.getElementById('schoolInfoModal').classList.remove('hidden');
+    }
+
+    function closeSchoolInfoModal() {
+      document.getElementById('schoolInfoModal').classList.add('hidden');
+    }
+
+    function saveSchoolInfoModal() {
+      const name = document.getElementById('siName').value.trim();
+      const badge = document.getElementById('siBadge').value.trim();
+      const subtitle = document.getElementById('siSubtitle').value.trim();
+      if (!name) {
+        showToast('Please enter a school name.', true);
+        return;
+      }
+      state.schoolInfo = { name, badge, subtitle };
+      saveState();
+      closeSchoolInfoModal();
+      renderAll();
+      showToast(`Updated school header to "${name}".`);
+    }
+
+    function renderAll() {
+      renderSchoolHeader();
+      const audit = runAudit();
+      renderAuditBadge(audit);
+      renderTabs();
+      if (state.activeTab === 'class') renderClassTab(audit);
+      if (state.activeTab === 'teacher') renderTeacherTab(audit);
+      if (state.activeTab === 'staff') renderStaffTab();
+      if (state.activeTab === 'rules') renderRulesTab();
+      if (state.activeTab === 'audit') renderAuditTab(audit);
+    }
+
+    function renderAuditBadge(audit) {
+      const badge = document.getElementById('auditBadge');
+      if (audit.totalIssues === 0) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 0 Collisions · All Rules Met`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition cursor-pointer';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> ${audit.totalIssues} Issue${audit.totalIssues === 1 ? '' : 's'} Found`;
+      }
+    }
+
+    const REG_TAB_LABELS = {
+      class: 'Class Timetable',
+      teacher: 'Teacher Timetable',
+      staff: 'Teachers & Off-Duty',
+      rules: 'Schedule & Rules',
+      audit: 'Conflict Audit'
+    };
+
+    function toggleNavMenu(event) {
+      if (event) event.stopPropagation();
+      const panel = document.getElementById('navMenuPanel');
+      const btn = document.getElementById('navMenuBtn');
+      if (!panel || !btn) return;
+      const open = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      const panel = document.getElementById('navMenuPanel');
+      const btn = document.getElementById('navMenuBtn');
+      if (panel) panel.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function selectNavTab(tab) {
+      closeNavMenu();
+      switchTab(tab);
+    }
+
+    function renderTabs() {
+      const lbl = document.getElementById('activeTabLabel');
+      if (lbl) lbl.textContent = REG_TAB_LABELS[state.activeTab] || 'Class Timetable';
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn nav-menu-item${isActive ? ' active' : ''}`;
+        const chk = btn.querySelector('.nav-menu-check');
+        if (chk) chk.classList.toggle('hidden', !isActive);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`);
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      closeNavMenu();
+      renderAll();
+    }
+
+    // --- TAB 1: CLASS TIMETABLE ---
+    function renderClassTab(audit) {
+      const sel = document.getElementById('classSelector');
+      const btns = CLASSES.map(c => {
+        const active = state.selectedClass === c.id;
+        return `<button type="button" onclick="selectClass('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+          active
+            ? (c.stream === 'ST' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-teal-600 text-white border-teal-600 shadow-sm')
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }">${c.short}</button>`;
+      });
+      btns.push(`<button type="button" onclick="selectClass('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+        state.selectedClass === 'ALL'
+          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+      }">All 6 Classes</button>`);
+      sel.innerHTML = btns.join('');
+
+      const collisionSet = getCollisionCellSet(audit);
+      const summary = document.getElementById('classSummaryBar');
+      const targetClasses = state.selectedClass === 'ALL' ? CLASSES : CLASSES.filter(c => c.id === state.selectedClass);
+
+      if (targetClasses.length === 1) {
+        const c = targetClasses[0];
+        let count = 0;
+        for (let d = 0; d < 5; d++) for (let p = 0; p < 8; p++) if (state.timetable[c.id][d][p]) count++;
+        summary.innerHTML = `
+          <div>
+            <span class="font-semibold text-slate-900">${c.label}</span>
+            <span class="mx-1.5 text-slate-300">·</span>
+            <span>${c.stream === 'ST' ? 'STEM Stream' : 'Social Science Stream'}</span>
+            <span class="mx-1.5 text-slate-300">·</span>
+            <span><strong>${count}</strong> / 40 periods scheduled (${40 - count} free/flex)</span>
+          </div>
+          <div class="text-slate-500">Click any slot to edit or swap</div>
+        `;
+      } else {
+        summary.innerHTML = `<div>Showing all 6 classes across Grades 10–12 (ST &amp; SS streams)</div><div class="text-slate-500">Click any slot to edit or swap</div>`;
+      }
+
+      const container = document.getElementById('classGridContainer');
+      container.innerHTML = targetClasses.map((cls, idx) => renderClassCard(cls, collisionSet, idx < targetClasses.length - 1)).join('');
+    }
+
+    function renderClassCard(cls, collisionSet, addPrintBreak) {
+      const headerBg = cls.stream === 'ST' ? 'bg-indigo-50/70 border-indigo-100' : 'bg-teal-50/70 border-teal-100';
+      const streamTag = cls.stream === 'ST'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">STEM (ST)</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-100 text-teal-800">Social Science (SS)</span>';
+
+      const colHeaders = TIMELINE.map(item => {
+        if (item.type === 'break') {
+          return `<th class="px-1 py-2 text-center align-middle text-[9px] font-semibold uppercase tracking-wider text-slate-500 ${item.isPrep ? 'bg-indigo-50/50 w-10' : 'bg-slate-100/80 w-7'}">
+            <div class="leading-tight">${item.isPrep ? 'Prep' : 'Brk'}</div>
+            <div class="font-normal text-[8px] text-slate-400">${item.duration.replace(' min', 'm')}</div>
+          </th>`;
+        }
+        return `<th class="px-2 py-2 text-center border-l border-slate-200 min-w-[92px]">
+          <div class="text-xs font-bold text-slate-800">${item.label}</div>
+          <div class="text-[10px] font-normal text-slate-500">${item.time}</div>
+        </th>`;
+      }).join('');
+
+      const rows = DAYS.map((dayName, d) => {
+        const cells = TIMELINE.map(item => {
+          if (item.type === 'break') {
+            if (d === 0) {
+              const verticalLabel = item.isPrep ? 'PREP · 1 HR' : `${item.label.toUpperCase()} (${item.duration.replace(' min', 'm')})`;
+              return `<td rowspan="5" class="border-l border-slate-200 p-0 text-center align-middle ${item.isPrep ? 'bg-indigo-50/40' : 'break-stripe'}">
+                <div class="text-[9px] font-bold tracking-widest ${item.isPrep ? 'text-indigo-500' : 'text-slate-400'} whitespace-nowrap" style="writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto;">
+                  ${verticalLabel}
+                </div>
+              </td>`;
+            }
+            return '';
+          }
+
+          const p = item.period;
+          const cell = state.timetable[cls.id][d][p];
+          const isCol = collisionSet.has(`${cls.id}:${d}:${p}`);
+          if (!cell) {
+            return `<td class="border-l border-t border-slate-200 p-1 align-top h-16">
+              <button type="button" onclick="openSlotModal('${cls.id}', ${d}, ${p})" class="w-full h-full rounded-lg border border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-[10px] text-slate-400 hover:text-indigo-600 flex items-center justify-center transition cursor-pointer">
+                Free
+              </button>
+            </td>`;
+          }
+
+          const styleClass = isCol
+            ? 'bg-rose-50 border-rose-400 text-rose-900 ring-1 ring-rose-400'
+            : getSubjectStyle(cell.code);
+
+          const badge = cell.isDouble
+            ? `<span class="double-badge px-1 py-0.2 rounded bg-violet-600 text-white font-bold uppercase">DBL</span>`
+            : (cell.strokeGroup === 'ABG'
+                ? `<span class="double-badge px-1 py-0.2 rounded bg-amber-600 text-white font-bold uppercase">${cls.stream === 'ST' ? '↔SS' : '↔ST'}</span>`
+                : (cell.strokeGroup ? `<span class="double-badge px-1 py-0.2 rounded bg-violet-500 text-white font-bold uppercase">STR</span>` : ''));
+
+          let bodyHtml = '';
+          if (cell.code === 'AGR_BIZ' || cell.code === 'BIZ_GEO' || cell.code === 'BIO_PHY') {
+            const p1 = cell.code === 'AGR_BIZ' ? 'AGR' : (cell.code === 'BIZ_GEO' ? 'BIZ' : 'BIO');
+            const p2 = cell.code === 'AGR_BIZ' ? 'BIZ' : (cell.code === 'BIZ_GEO' ? 'GEO' : 'PHY');
+            const n1 = cell.teachers && cell.teachers[0] ? `#${getTeacherNum(cell.teachers[0])}` : '—';
+            const n2 = cell.teachers && cell.teachers[1] ? `#${getTeacherNum(cell.teachers[1])}` : '—';
+            bodyHtml = `<div class="space-y-0.5 mt-0.5 text-[10px] leading-tight font-semibold opacity-95">
+              <div class="flex items-center justify-between gap-1"><span>${p1}</span><span class="font-mono text-[9px] opacity-80">${n1}</span></div>
+              <div class="flex items-center justify-between gap-1"><span>${p2}</span><span class="font-mono text-[9px] opacity-80">${n2}</span></div>
+            </div>`;
+          } else {
+            const tNums = getSlotTeachers(cell).map(id => `#${getTeacherNum(id)}`).join(' · ');
+            bodyHtml = `<div class="flex items-center justify-between gap-1 mt-0.5">
+              <span class="text-[10px] font-semibold opacity-80 truncate">${tNums || 'No T#'}</span>
+              ${isCol ? '<span class="text-[9px] font-bold text-rose-700">!</span>' : ''}
+            </div>`;
+          }
+
+          return `<td class="border-l border-t border-slate-200 p-1 align-top h-[68px]">
+            <button type="button" onclick="openSlotModal('${cls.id}', ${d}, ${p})" class="grid-cell w-full h-full rounded-lg border p-1.5 text-left flex flex-col justify-between cursor-pointer ${styleClass}">
+              <div class="flex items-start justify-between gap-1">
+                <span class="text-[10px] font-bold leading-tight">${cell.code === 'AGR_BIZ' ? 'AGR / BIZ' : (cell.code === 'BIZ_GEO' ? 'BIZ / GEO' : cell.label)}</span>
+                ${badge}
+              </div>
+              ${bodyHtml}
+            </button>
+          </td>`;
+        }).join('');
+
+        return `<tr>
+          <th class="px-3 py-2 text-left text-xs font-bold text-slate-700 bg-slate-50 border-t border-slate-200 sticky left-0 z-10">${DAY_SHORT[d]}</th>
+          ${cells}
+        </tr>`;
+      }).join('');
+
+      return `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden ${addPrintBreak ? 'print-break' : ''}">
+        <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between ${headerBg}">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900">${state.schoolInfo.name} — ${cls.label}</h2>
+            ${streamTag}
+          </div>
+          <span class="text-[11px] font-medium text-slate-600">${formatMinutes12h(syncTimelineFromState().startMin)} – ${formatMinutes12h(syncTimelineFromState().endMin)} · Partner: ${cls.partner.slice(0,2)} ${cls.partner.slice(2)}</span>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full border-collapse">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500 sticky left-0 bg-slate-50 z-10">Day</th>
+                ${colHeaders}
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+
+    function selectClass(id) {
+      state.selectedClass = id;
+      renderAll();
+    }
+
+    // --- TAB 2: TEACHER TIMETABLE ---
+    function renderTeacherTab(audit) {
+      const select = document.getElementById('teacherSelect');
+      const sorted = [...state.teachers].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+      if (!state.teachers.some(t => t.id === state.selectedTeacher) && sorted.length) {
+        state.selectedTeacher = sorted[0].id;
+      }
+      select.innerHTML = sorted.map(t => `<option value="${t.id}" ${t.id === state.selectedTeacher ? 'selected' : ''}>#${t.number} — ${t.label}</option>`).join('');
+
+      const teacher = getTeacherById(state.selectedTeacher);
+      if (!teacher) return;
+      const { totalLessons } = buildTeacherTimetableCard(teacher, false);
+
+      document.getElementById('teacherStatsBar').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Assigned Number</div>
+          <div class="text-base font-bold text-indigo-600 mt-0.5">#${teacher.number}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Weekly Load</div>
+          <div class="text-base font-bold text-slate-900 mt-0.5">${totalLessons} <span class="text-xs font-normal text-slate-500">/ 32 max</span></div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Free Morning</div>
+          <div class="text-sm font-bold text-emerald-900 mt-0.5">${DAYS[teacher.freeMorning]} (L1–L4)</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-700">Free Afternoon</div>
+          <div class="text-sm font-bold text-sky-900 mt-0.5">${DAYS[teacher.freeAfternoon]} (L5–L8)</div>
+        </div>
+      `;
+
+
+
+      document.getElementById('teacherGridContainer').innerHTML = buildTeacherTimetableCard(teacher, false).html;
+
+      // Summary table of all teachers
+      document.getElementById('teacherLoadSummaryBody').innerHTML = sorted.map(t => {
+        let load = 0;
+        let hasIssue = false;
+        for (let d = 0; d < 5; d++) {
+          for (let p = 0; p < 8; p++) {
+            const hits = CLASSES.filter(cls => {
+              const c = state.timetable[cls.id][d][p];
+              return c && getSlotTeachers(c).includes(t.id);
+            });
+            if (hits.length > 0) {
+              load++;
+              if (isTeacherOff(t.id, d, p)) hasIssue = true;
+              if (hits.length > 1) {
+                const isAllowed = state.combinedBiz && hits.length === 2 && hits[0].grade === hits[1].grade;
+                if (!isAllowed) hasIssue = true;
+              }
+            }
+          }
+        }
+        return `<tr onclick="onTeacherSelect('${t.id}')" class="hover:bg-indigo-50/40 cursor-pointer transition ${t.id === state.selectedTeacher ? 'bg-indigo-50/60' : ''}">
+          <td class="px-4 py-2.5 font-bold text-indigo-700">#${t.number}</td>
+          <td class="px-4 py-2.5 font-medium text-slate-900">${t.label}</td>
+          <td class="px-4 py-2.5 text-slate-600">${t.subjects.join(', ')}</td>
+          <td class="px-4 py-2.5 text-center font-semibold text-slate-800">${load}</td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">${DAY_SHORT[t.freeMorning]} AM</span></td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-medium">${DAY_SHORT[t.freeAfternoon]} PM</span></td>
+          <td class="px-4 py-2.5 text-center">${hasIssue ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">Check</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">OK</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function buildTeacherTimetableCard(teacher, includeStatsHeader = false) {
+      const grid = Array.from({ length: 5 }, () => Array.from({ length: 8 }, () => []));
+      let totalLessons = 0;
+      let colCount = 0;
+      for (let d = 0; d < 5; d++) {
+        for (let p = 0; p < 8; p++) {
+          CLASSES.forEach(cls => {
+            const c = state.timetable[cls.id][d][p];
+            if (c && getSlotTeachers(c).includes(teacher.id)) {
+              grid[d][p].push({ classId: cls.id, classShort: cls.short, label: c.label, code: c.code, isDouble: c.isDouble });
+            }
+          });
+          totalLessons += grid[d][p].length > 0 ? 1 : 0;
+          if (grid[d][p].length > 1) {
+            const isCombined = state.combinedBiz && grid[d][p].length === 2 &&
+              grid[d][p][0].classId.slice(0,2) === grid[d][p][1].classId.slice(0,2) &&
+              (grid[d][p][0].code === 'AGR_BIZ' || grid[d][p][0].code === 'BIZ_GEO');
+            if (!isCombined) colCount++;
+          }
+        }
+      }
+
+      const colHeaders = TIMELINE.map(item => {
+        if (item.type === 'break') {
+          return `<th class="px-1 py-2 text-center text-[9px] font-semibold uppercase text-slate-400 ${item.isPrep ? 'bg-indigo-50/50 w-9' : 'bg-slate-100/80 w-6'}">${item.isPrep ? 'Prep' : 'Brk'}</th>`;
+        }
+        return `<th class="px-2 py-2 text-center border-l border-slate-200 min-w-[90px]">
+          <div class="text-xs font-bold text-slate-800">${item.label}</div>
+          <div class="text-[10px] font-normal text-slate-500">${item.time}</div>
+        </th>`;
+      }).join('');
+
+      const rows = DAYS.map((dayName, d) => {
+        const cells = TIMELINE.map(item => {
+          if (item.type === 'break') {
+            if (d === 0) {
+              const verticalLabel = item.isPrep ? 'PREP · 1 HR' : `${item.label.toUpperCase()} (${item.duration.replace(' min', 'm')})`;
+              return `<td rowspan="5" class="border-l border-slate-200 p-0 text-center align-middle ${item.isPrep ? 'bg-indigo-50/40' : 'break-stripe'}">
+                <div class="text-[8px] font-bold tracking-widest ${item.isPrep ? 'text-indigo-500' : 'text-slate-400'} whitespace-nowrap" style="writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto;">
+                  ${verticalLabel}
+                </div>
+              </td>`;
+            }
+            return '';
+          }
+          const p = item.period;
+          const entries = grid[d][p];
+          const isFreeM = teacher.freeMorning === d && AM_PERIODS.includes(p);
+          const isFreeA = teacher.freeAfternoon === d && PM_PERIODS.includes(p);
+
+          if (entries.length === 0) {
+            if (isFreeM) {
+              return `<td class="border-l border-t border-slate-200 p-1 h-14 free-morning-stripe text-center align-middle">
+                <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Off (AM)</span>
+              </td>`;
+            }
+            if (isFreeA) {
+              return `<td class="border-l border-t border-slate-200 p-1 h-14 free-afternoon-stripe text-center align-middle">
+                <span class="text-[9px] font-bold uppercase tracking-wider text-sky-700">Off (PM)</span>
+              </td>`;
+            }
+            return `<td class="border-l border-t border-slate-200 p-1 h-14 text-center align-middle text-[10px] text-slate-300">—</td>`;
+          }
+
+          const isCol = entries.length > 1 && !(state.combinedBiz && entries.length === 2 && entries[0].classId.slice(0,2) === entries[1].classId.slice(0,2));
+          return `<td class="border-l border-t border-slate-200 p-1 h-14 align-top">
+            <div class="w-full h-full rounded-lg border p-1.5 flex flex-col justify-between ${
+              isCol
+                ? 'bg-rose-50 border-rose-400 text-rose-900'
+                : (isFreeM || isFreeA ? 'bg-amber-50 border-amber-400 text-amber-900' : 'bg-indigo-50 border-indigo-200 text-indigo-950')
+            }">
+              <div class="text-[11px] font-bold leading-tight">${entries.map(e => e.classShort).join(' + ')}</div>
+              <div class="text-[10px] font-medium opacity-80 truncate">${entries[0].label}${entries[0].isDouble ? ' (DBL)' : ''}</div>
+            </div>
+          </td>`;
+        }).join('');
+
+        return `<tr>
+          <th class="px-3 py-2 text-left text-xs font-bold text-slate-700 bg-slate-50 border-t border-slate-200 sticky left-0">${DAY_SHORT[d]}</th>
+          ${cells}
+        </tr>`;
+      }).join('');
+
+      const statsStrip = includeStatsHeader ? `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 border-b border-slate-200 bg-white">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Assigned Number</div>
+            <div class="text-base font-bold text-indigo-600 mt-0.5">#${teacher.number}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Weekly Load</div>
+            <div class="text-base font-bold text-slate-900 mt-0.5">${totalLessons} <span class="text-xs font-normal text-slate-500">/ 32 max</span></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Free Morning</div>
+            <div class="text-sm font-bold text-emerald-900 mt-0.5">${DAYS[teacher.freeMorning]} (L1–L4)</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-700">Free Afternoon</div>
+            <div class="text-sm font-bold text-sky-900 mt-0.5">${DAYS[teacher.freeAfternoon]} (L5–L8)</div>
+          </div>
+        </div>
+      ` : '';
+
+      const html = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <div class="text-sm font-bold text-slate-900">#${teacher.number} · ${teacher.label}</div>
+              <div class="text-[11px] text-slate-500">Subjects: ${teacher.subjects.join(', ')} · ${formatMinutes12h(syncTimelineFromState().startMin)} – ${formatMinutes12h(syncTimelineFromState().endMin)}</div>
+            </div>
+            <div class="text-xs font-semibold ${colCount === 0 ? 'text-emerald-700' : 'text-rose-700'}">
+              ${colCount === 0 ? '✓ No Collisions' : `⚠ ${colCount} Collision(s)`}
+            </div>
+          </div>
+          ${statsStrip}
+          <div class="overflow-x-auto scroll-thin">
+            <table class="w-full border-collapse">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500 sticky left-0 bg-slate-50">Day</th>
+                  ${colHeaders}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      return { html, totalLessons, colCount };
+    }
+
+    function wrapPrintableHTML(title, bodyInnerHTML) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+  <style>${document.getElementById("offlineStyles")?.textContent || ""}</style>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    .break-stripe { background-image: repeating-linear-gradient(-45deg, #f1f5f9, #f1f5f9 6px, #e2e8f0 6px, #e2e8f0 12px); }
+    .free-morning-stripe { background-image: repeating-linear-gradient(-45deg, #ecfdf5, #ecfdf5 6px, #d1fae5 6px, #d1fae5 12px); }
+    .free-afternoon-stripe { background-image: repeating-linear-gradient(-45deg, #f0f9ff, #f0f9ff 6px, #e0f2fe 6px, #e0f2fe 12px); }
+    .page-card { max-width: 1120px; margin: 0 auto 28px auto; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .no-print { display: none !important; }
+      .page-card { page-break-after: always; max-width: 100%; margin: 0; }
+      .page-card:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print max-w-[1120px] mx-auto mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-bold text-slate-900">${title}</h1>
+      <p class="text-xs text-slate-500">${state.schoolInfo.name} · ${state.schoolInfo.badge} · Use Print to save as PDF</p>
+    </div>
+    <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer">
+      Print / Save as PDF
+    </button>
+  </div>
+  ${bodyInnerHTML}
+</body>
+</html>`;
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadTeacherHTML() {
+      const teacher = getTeacherById(state.selectedTeacher);
+      if (!teacher) return;
+      const card = buildTeacherTimetableCard(teacher, true).html;
+      const doc = wrapPrintableHTML(
+        `Teacher #${teacher.number} Timetable — ${teacher.label}`,
+        `<div class="page-card">${card}</div>`
+      );
+      triggerDownload(`teacher_${teacher.number}_timetable.html`, doc, 'text/html;charset=utf-8;');
+      showToast(`Downloaded Teacher #${teacher.number} timetable (.html).`);
+    }
+
+    function downloadAllTeachersHTML() {
+      const sorted = [...state.teachers].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+      const cards = sorted.map(t => `<div class="page-card">${buildTeacherTimetableCard(t, true).html}</div>`).join('\n');
+      const doc = wrapPrintableHTML(
+        `All Teachers Timetables (Grades 10–12)`,
+        cards
+      );
+      triggerDownload('all_teachers_timetables.html', doc, 'text/html;charset=utf-8;');
+      showToast(`Downloaded all ${sorted.length} teacher timetables (.html).`);
+    }
+
+    function onTeacherSelect(id) {
+      state.selectedTeacher = id;
+      renderAll();
+    }
+
+    // --- TAB 3: STAFF & ASSIGNMENTS ---
+    function renderStaffTab() {
+      const sorted = [...state.teachers].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+      document.getElementById('staffTableBody').innerHTML = sorted.map(t => {
+        const amOpts = DAYS.map((dn, i) => `<option value="${i}" ${t.freeMorning === i ? 'selected' : ''}>${dn}</option>`).join('');
+        const pmOpts = DAYS.map((dn, i) => `<option value="${i}" ${t.freeAfternoon === i ? 'selected' : ''}>${dn}</option>`).join('');
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold text-indigo-700">#${t.number}</td>
+          <td class="px-3 py-2 font-medium text-slate-900">${t.label}</td>
+          <td class="px-3 py-2 text-slate-600">${t.subjects.join(', ')}</td>
+          <td class="px-3 py-2">
+            <select onchange="updateTeacherOff('${t.id}', 'freeMorning', this.value)" class="px-2 py-1 rounded border border-emerald-200 bg-emerald-50/50 text-emerald-900 text-xs font-medium">
+              ${amOpts}
+            </select>
+          </td>
+          <td class="px-3 py-2">
+            <select onchange="updateTeacherOff('${t.id}', 'freeAfternoon', this.value)" class="px-2 py-1 rounded border border-sky-200 bg-sky-50/50 text-sky-900 text-xs font-medium">
+              ${pmOpts}
+            </select>
+          </td>
+          <td class="px-3 py-2 text-center whitespace-nowrap">
+            <button type="button" onclick="openEditTeacherModal('${t.id}')" class="px-2 py-1 rounded text-indigo-600 hover:bg-indigo-50 font-medium cursor-pointer">Edit</button>
+            <button type="button" onclick="deleteTeacher('${t.id}')" class="px-2 py-1 rounded text-rose-600 hover:bg-rose-50 font-medium cursor-pointer">Remove</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      // Assignment Matrix (dynamic from state.allocations)
+      document.getElementById('assignmentMatrixBody').innerHTML = state.allocations.map(alloc => {
+        const code = alloc.code;
+        const cells = CLASSES.map(cls => {
+          if (!alloc.streams.includes(cls.stream)) {
+            return `<td class="px-2 py-2 text-center text-slate-300">—</td>`;
+          }
+          const currentId = state.assignments[cls.id][code] || '';
+          const options = `<option value="" ${currentId === '' ? 'selected' : ''}>None</option>` + sorted.map(t => `<option value="${t.id}" ${t.id === currentId ? 'selected' : ''}>#${t.number}</option>`).join('');
+          return `<td class="px-2 py-2 text-center">
+            <select onchange="updateAssignment('${cls.id}', '${code}', this.value)" class="px-1.5 py-1 rounded border text-xs font-semibold focus:ring-1 focus:ring-indigo-500 ${currentId === '' ? 'border-slate-200 bg-slate-50 text-slate-400' : 'border-slate-200 bg-white text-slate-800'}">
+              ${options}
+            </select>
+          </td>`;
+        }).join('');
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">${code} <span class="font-normal text-slate-400">· ${alloc.name}</span></td>
+          ${cells}
+        </tr>`;
+      }).join('');
+    }
+
+    function updateTeacherOff(id, field, val) {
+      const t = getTeacherById(id);
+      if (!t) return;
+      t[field] = Number(val);
+      saveState();
+      renderAll();
+      showToast(`Updated #${t.number} ${field === 'freeMorning' ? 'free morning' : 'free afternoon'} to ${DAYS[t[field]]}.`);
+    }
+
+    function autoBalanceFreeHalves() {
+      const sorted = [...state.teachers].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+      // Keep stroked block teachers aligned on same free half-days so blocks stay super easy to schedule
+      const blockBP = ['t08', 't09'];
+      const blockABG = ['t10', 't11', 't12', 't13'];
+      sorted.forEach((t, idx) => {
+        if (blockBP.includes(t.id)) {
+          t.freeMorning = 2; // Wed AM
+          t.freeAfternoon = 0; // Mon PM
+        } else if (blockABG.includes(t.id)) {
+          t.freeMorning = 3; // Thu AM
+          t.freeAfternoon = 1; // Tue PM
+        } else {
+          t.freeMorning = idx % 5;
+          t.freeAfternoon = (idx + 2) % 5;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast('Balanced free mornings & afternoons across all teachers.');
+    }
+
+    function updateAssignment(classId, code, teacherId) {
+      const assigned = teacherId || '';
+      state.assignments[classId][code] = assigned;
+      const cls = CLASSES.find(c => c.id === classId);
+      // Mirror Business teacher across ST & SS of same grade when Combined Business is active
+      if (state.combinedBiz && code === 'BIZ' && cls) {
+        state.assignments[cls.partner].BIZ = assigned;
+      }
+      // Keep existing placed cells in sync with updated teacher assignment
+      for (let d = 0; d < 5; d++) {
+        for (let p = 0; p < 8; p++) {
+          const cell = state.timetable[classId][d][p];
+          if (!cell) continue;
+          if (cell.code === code) cell.teachers = assigned ? [assigned] : [];
+          if (code === 'BIO' && cell.code === 'BIO_PHY') cell.teachers[0] = assigned;
+          if (code === 'PHY' && cell.code === 'BIO_PHY') cell.teachers[1] = assigned;
+          if (code === 'AGR' && cell.code === 'AGR_BIZ') cell.teachers[0] = assigned;
+          if (code === 'BIZ' && cell.code === 'AGR_BIZ') cell.teachers[1] = assigned;
+          if (code === 'BIZ' && cell.code === 'BIZ_GEO') cell.teachers[0] = assigned;
+          if (code === 'GEO' && cell.code === 'BIZ_GEO') cell.teachers[1] = assigned;
+          if (state.combinedBiz && code === 'BIZ' && cls) {
+            const pCell = state.timetable[cls.partner][d][p];
+            if (pCell && pCell.code === 'AGR_BIZ') pCell.teachers[1] = assigned;
+            if (pCell && pCell.code === 'BIZ_GEO') pCell.teachers[0] = assigned;
+          }
+        }
+      }
+      saveState();
+      renderAll();
+      showToast(assigned ? `Assigned #${getTeacherNum(assigned)} to ${classId} ${code}.` : `Unassigned teacher from ${classId} ${code}.`);
+    }
+
+    // --- TAB 4: SCHEDULE & RULES ---
+    function renderRulesTab() {
+      document.getElementById('combinedBizToggle').checked = state.combinedBiz;
+
+      const builtBell = syncTimelineFromState();
+      document.getElementById('bellStartTime').value = state.bellConfig.startTime;
+      document.getElementById('bellLessonDur').value = state.bellConfig.lessonDuration;
+      const totalMin = builtBell.endMin - builtBell.startMin;
+      const hrs = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      document.getElementById('bellEndSummary').innerHTML = `
+        <span>Day runs <strong>${formatMinutes12h(builtBell.startMin)}</strong> – <strong>${formatMinutes12h(builtBell.endMin)}</strong></span>
+        <span class="font-semibold">${hrs}h ${mins}m total</span>
+      `;
+
+      document.getElementById('bellScheduleList').innerHTML = TIMELINE.map(item => {
+        if (item.type === 'break') {
+          return `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border ${
+            item.isPrep ? 'bg-indigo-50 border-indigo-200 text-indigo-800' : 'bg-slate-50 border-slate-200 text-slate-700'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold truncate">${item.label}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <input type="number" min="0" max="180" value="${item.rawDuration}" onchange="updateBreakDuration('${item.key}', this.value)" class="w-14 px-1.5 py-0.5 text-center rounded border border-slate-300 bg-white text-[11px] font-semibold text-slate-900" />
+                <span class="text-[10px] opacity-75">min</span>
+              </div>
+            </div>
+            <span class="font-mono text-[11px] shrink-0">${item.time}</span>
+          </div>`;
+        }
+        return `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg border border-slate-100 bg-white">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-5 rounded bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">${item.label}</span>
+            <span class="font-medium text-slate-800">Lesson ${item.period + 1} <span class="text-slate-400 text-[11px]">(${item.duration} min · ${item.half})</span></span>
+          </div>
+          <span class="font-mono text-[11px] text-slate-600">${item.time}</span>
+        </div>`;
+      }).join('');
+
+      // Compute weekly period sums dynamically
+      const stSum = state.allocations
+        .filter(a => !BLOCK_MEMBER_CODES.includes(a.code) && a.streams.includes('ST'))
+        .reduce((s, a) => s + a.lessons, 0)
+        + Math.max(hasAlloc('BIO') ? getAlloc('BIO').lessons : 0, hasAlloc('PHY') ? getAlloc('PHY').lessons : 0)
+        + Math.max(hasAlloc('AGR') ? getAlloc('AGR').lessons : 0, hasAlloc('BIZ') ? getAlloc('BIZ').lessons : 0, hasAlloc('GEO') ? getAlloc('GEO').lessons : 0);
+      const ssSum = state.allocations
+        .filter(a => !BLOCK_MEMBER_CODES.includes(a.code) && a.streams.includes('SS'))
+        .reduce((s, a) => s + a.lessons, 0)
+        + Math.max(hasAlloc('AGR') ? getAlloc('AGR').lessons : 0, hasAlloc('BIZ') ? getAlloc('BIZ').lessons : 0, hasAlloc('GEO') ? getAlloc('GEO').lessons : 0);
+
+      document.getElementById('capacitySummary').innerHTML = `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border ${stSum <= 40 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+          <span class="font-semibold">STEM (ST) Total per Student</span>
+          <span class="font-bold">${stSum} / 40 slots (${40 - stSum} open)</span>
+        </div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl border ${ssSum <= 40 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+          <span class="font-semibold">Social Science (SS) Total per Student</span>
+          <span class="font-bold">${ssSum} / 40 slots (${40 - ssSum} open)</span>
+        </div>
+      `;
+
+      document.getElementById('allocationsTableBody').innerHTML = state.allocations.map(a => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-bold text-slate-900">${a.code}</td>
+          <td class="px-4 py-2 font-medium text-slate-700">${a.name}</td>
+          <td class="px-4 py-2 text-center">
+            ${a.streams.map(s => `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1 ${s === 'ST' ? 'bg-indigo-100 text-indigo-800' : 'bg-teal-100 text-teal-800'}">${s}</span>`).join('')}
+          </td>
+          <td class="px-4 py-2 text-center">
+            <input type="number" min="0" max="10" value="${a.lessons}" onchange="updateAllocation('${a.code}', 'lessons', this.value)" class="w-14 px-2 py-1 text-center rounded border border-slate-300 text-xs font-semibold" />
+          </td>
+          <td class="px-4 py-2 text-center">
+            <input type="checkbox" ${a.hasDouble ? 'checked' : ''} onchange="updateAllocation('${a.code}', 'hasDouble', this.checked)" class="rounded border-slate-300 text-violet-600 focus:ring-violet-500" />
+          </td>
+          <td class="px-4 py-2 text-slate-500">${a.stroke}</td>
+          <td class="px-4 py-2 text-center">
+            <button type="button" onclick="removeSubject('${a.code}')" class="px-2 py-1 rounded text-rose-600 hover:bg-rose-50 font-medium cursor-pointer">Remove</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateBellStart(val) {
+      if (!val) return;
+      state.bellConfig.startTime = val;
+      syncTimelineFromState();
+      saveState();
+      renderAll();
+      showToast(`Start time updated to ${val}.`);
+    }
+
+    function updateBellLessonDur(val) {
+      state.bellConfig.lessonDuration = Math.max(20, Math.min(90, Number(val) || 40));
+      syncTimelineFromState();
+      saveState();
+      renderAll();
+      showToast(`Lesson length updated to ${state.bellConfig.lessonDuration} min.`);
+    }
+
+    function updateBreakDuration(key, val) {
+      if (!state.bellConfig.breaks[key]) return;
+      state.bellConfig.breaks[key].duration = Math.max(0, Math.min(180, Number(val) || 0));
+      syncTimelineFromState();
+      saveState();
+      renderAll();
+      showToast(`Updated ${state.bellConfig.breaks[key].label} to ${state.bellConfig.breaks[key].duration} min.`);
+    }
+
+    function resetBellConfig() {
+      state.bellConfig = createDefaultBellConfig();
+      syncTimelineFromState();
+      saveState();
+      renderAll();
+      showToast('Bell schedule reset to default (08:00 AM start, 40 min lessons).');
+    }
+
+    function updateAllocation(code, field, val) {
+      const a = state.allocations.find(x => x.code === code);
+      if (!a) return;
+      a[field] = field === 'lessons' ? Math.max(0, Math.min(10, Number(val) || 0)) : !!val;
+      saveState();
+      renderAll();
+    }
+
+    function toggleCombinedBiz(checked) {
+      state.combinedBiz = checked;
+      if (checked) {
+        // Point SS Business to ST Business teacher (t11) for all grades
+        GRADES.forEach(g => {
+          state.assignments[`${g}SS`].BIZ = state.assignments[`${g}ST`].BIZ;
+        });
+        showToast('Combined ST & SS Business enabled under one teacher per grade.');
+      } else {
+        // Restore separate SS Business teacher (t12) if it exists
+        if (state.teachers.some(t => t.id === 't12')) {
+          GRADES.forEach(g => {
+            state.assignments[`${g}SS`].BIZ = 't12';
+          });
+        }
+        showToast('Separate ST & SS Business teachers restored.');
+      }
+      saveState();
+      regenerateSchedule();
+    }
+
+    // --- ADD / REMOVE SUBJECTS ---
+    function openAddSubjectModal() {
+      document.getElementById('smCode').value = '';
+      document.getElementById('smName').value = '';
+      document.getElementById('smStreams').value = 'BOTH';
+      document.getElementById('smLessons').value = '3';
+      document.getElementById('smDouble').checked = false;
+      const sorted = [...state.teachers].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+      document.getElementById('smTeacher').innerHTML = sorted.map(t => `<option value="${t.id}">#${t.number} — ${t.label}</option>`).join('');
+      document.getElementById('subjectModal').classList.remove('hidden');
+    }
+
+    function closeSubjectModal() {
+      document.getElementById('subjectModal').classList.add('hidden');
+    }
+
+    function saveSubjectModal() {
+      const code = document.getElementById('smCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const name = document.getElementById('smName').value.trim();
+      const streamMode = document.getElementById('smStreams').value;
+      const lessons = Math.max(1, Math.min(10, Number(document.getElementById('smLessons').value) || 1));
+      const hasDouble = document.getElementById('smDouble').checked && lessons >= 2;
+      const teacherId = document.getElementById('smTeacher').value;
+
+      if (!code || !name) {
+        showToast('Please enter both a subject code and name.', true);
+        return;
+      }
+      if (hasAlloc(code) || ['BIO_PHY', 'AGR_BIZ', 'BIZ_GEO'].includes(code)) {
+        showToast(`Subject code "${code}" already exists.`, true);
+        return;
+      }
+      const streams = streamMode === 'BOTH' ? ['ST', 'SS'] : [streamMode];
+      state.allocations.push({ code, name, streams, lessons, hasDouble, stroke: '—' });
+      SUBJECT_NAMES[code] = name;
+
+      CLASSES.forEach(cls => {
+        if (streams.includes(cls.stream)) {
+          state.assignments[cls.id][code] = teacherId;
+        }
+      });
+      const t = getTeacherById(teacherId);
+      if (t && !t.subjects.includes(code)) {
+        t.subjects.push(code);
+      }
+
+      saveState();
+      closeSubjectModal();
+      regenerateSchedule();
+      showToast(`Added ${name} (${code}) and updated the timetable.`);
+    }
+
+    function removeSubject(code) {
+      if (state.allocations.length <= 1) {
+        showToast('At least one subject must remain.', true);
+        return;
+      }
+      const alloc = state.allocations.find(a => a.code === code);
+      if (!alloc) return;
+
+      state.allocations = state.allocations.filter(a => a.code !== code);
+      CLASSES.forEach(cls => {
+        delete state.assignments[cls.id][code];
+        for (let d = 0; d < 5; d++) {
+          for (let p = 0; p < 8; p++) {
+            const c = state.timetable[cls.id][d][p];
+            if (c && c.code === code) state.timetable[cls.id][d][p] = null;
+          }
+        }
+      });
+      state.teachers.forEach(t => {
+        t.subjects = t.subjects.filter(s => s !== code);
+      });
+
+      saveState();
+      regenerateSchedule();
+      showToast(`Removed ${alloc.name} (${code}) and rebuilt the timetable.`);
+    }
+
+    // --- TAB 5: AUDIT ---
+    function renderAuditTab(audit) {
+      const cards = [
+        { label: 'Teacher Collisions', count: audit.collisions.length, desc: 'No double-booked teacher' },
+        { label: 'Off-Duty Violations', count: audit.offDutyViolations.length, desc: '1 Free AM & 1 Free PM' },
+        { label: 'Double Lessons', count: audit.doubleIssues.length, desc: 'CHE, BIO, PHY unbroken' },
+        { label: 'Stroking Sync', count: audit.strokeIssues.length, desc: 'AGR/BIZ/GEO aligned' },
+        { label: 'Allocation Targets', count: audit.allocIssues.length, desc: 'Weekly period totals' },
+        { label: 'P.E. & Subject Spacing', count: audit.ruleIssues.length, desc: 'P.E. before breaks · no adjacent concepts' }
+      ];
+      document.getElementById('auditSummaryCards').innerHTML = cards.map(c => {
+        const ok = c.count === 0;
+        return `<div class="p-3.5 rounded-2xl border shadow-sm ${ok ? 'bg-white border-emerald-200' : 'bg-rose-50 border-rose-300'}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold ${ok ? 'text-slate-600' : 'text-rose-800'}">${c.label}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-200 text-rose-800'}">${ok ? 'PASS' : c.count}</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1.5">${c.desc}</div>
+        </div>`;
+      }).join('');
+
+      const listEl = document.getElementById('auditDetailsList');
+      if (audit.totalIssues === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+          <div class="text-sm font-bold">All Constraints Satisfied</div>
+          <p class="text-xs mt-1">Zero teacher collisions, every teacher has 1 free morning and 1 free afternoon, all double lessons are unbroken, and all stroked blocks are synchronized across ST and SS streams.</p>
+        </div>`;
+        return;
+      }
+
+      const items = [];
+      audit.collisions.forEach(c => items.push({ kind: 'Collision', text: `Teacher #${getTeacherNum(c.teacherId)} double-booked on ${DAYS[c.day]} L${c.period + 1}: ${c.classes.join(' & ')}` }));
+      audit.offDutyViolations.forEach(v => items.push({ kind: 'Off-Duty', text: `Teacher #${getTeacherNum(v.teacherId)} scheduled during their free half-day on ${DAYS[v.day]} L${v.period + 1} (${v.classes.join(', ')})` }));
+      audit.doubleIssues.forEach(i => items.push({ kind: 'Double', text: i.message }));
+      audit.strokeIssues.forEach(i => items.push({ kind: 'Stroke', text: i.message }));
+      audit.allocIssues.forEach(i => items.push({ kind: 'Allocation', text: i.message }));
+      audit.ruleIssues.forEach(i => items.push({ kind: i.kind, text: i.message }));
+
+      listEl.innerHTML = items.map(it => `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-900">
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-200 text-rose-800 uppercase shrink-0">${it.kind}</span>
+          <span>${it.text}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODALS: EDIT SLOT
+    // =========================================================================
+    function openSlotModal(classId, day, period) {
+      editingSlot = { classId, day, period };
+      const cls = CLASSES.find(c => c.id === classId);
+      const cell = state.timetable[classId][day][period];
+
+      document.getElementById('slotModalTitle').textContent = `Edit ${cls.label} · ${DAYS[day]} L${period + 1}`;
+      document.getElementById('slotModalSub').textContent = `${PERIOD_TIMES[period]} · ${AM_PERIODS.includes(period) ? 'Morning' : 'Afternoon'}`;
+
+      const subjectChoices = [];
+      state.allocations.forEach(a => {
+        if (BLOCK_MEMBER_CODES.includes(a.code)) return;
+        if (!a.streams.includes(cls.stream)) return;
+        subjectChoices.push({ value: a.code, label: `${a.name} (${a.code})` });
+      });
+      if (cls.stream === 'ST') {
+        if (hasAlloc('BIO') || hasAlloc('PHY')) subjectChoices.push({ value: 'BIO_PHY', label: 'Biology / Physics — Stroked (BIO/PHY)' });
+        if (hasAlloc('AGR') || hasAlloc('BIZ') || hasAlloc('GEO')) subjectChoices.push({ value: 'AGR_BIZ', label: 'Agriculture / Business — Cross-Stream (AGR/BIZ)' });
+      } else {
+        if (hasAlloc('AGR') || hasAlloc('BIZ') || hasAlloc('GEO')) subjectChoices.push({ value: 'BIZ_GEO', label: 'Business / Geography — Cross-Stream (BIZ/GEO)' });
+      }
+
+      const sel = document.getElementById('slotSubjectSelect');
+      sel.innerHTML = subjectChoices.map(c => `<option value="${c.value}" ${cell && cell.code === c.value ? 'selected' : ''}>${c.label}</option>`).join('');
+      document.getElementById('slotDoubleCheck').checked = !!(cell && cell.isDouble);
+
+      onModalSubjectChange();
+      document.getElementById('slotModal').classList.remove('hidden');
+    }
+
+    function onModalSubjectChange() {
+      if (!editingSlot) return;
+      const { classId, day, period } = editingSlot;
+      const code = document.getElementById('slotSubjectSelect').value;
+      const cell = state.timetable[classId][day][period];
+      const sorted = [...state.teachers].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+
+      const area = document.getElementById('slotTeacherArea');
+      const syncNotice = document.getElementById('slotSyncNotice');
+
+      const buildSelect = (id, label, selectedId) => `
+        <div>
+          <label for="${id}" class="block text-xs font-semibold text-slate-700 mb-1">${label}</label>
+          <select id="${id}" onchange="updateSlotConflictPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="" ${!selectedId ? 'selected' : ''}>— No Teacher Assigned —</option>
+            ${sorted.map(t => `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>#${t.number} — ${t.label}</option>`).join('')}
+          </select>
+        </div>
+      `;
+
+      if (code === 'BIO_PHY') {
+        const t1 = (cell && cell.code === 'BIO_PHY' && cell.teachers[0]) || state.assignments[classId].BIO;
+        const t2 = (cell && cell.code === 'BIO_PHY' && cell.teachers[1]) || state.assignments[classId].PHY;
+        area.innerHTML = buildSelect('slotT1', 'Biology Teacher', t1) + buildSelect('slotT2', 'Physics Teacher', t2);
+        syncNotice.classList.add('hidden');
+      } else if (code === 'AGR_BIZ') {
+        const t1 = (cell && cell.code === 'AGR_BIZ' && cell.teachers[0]) || state.assignments[classId].AGR;
+        const t2 = (cell && cell.code === 'AGR_BIZ' && cell.teachers[1]) || state.assignments[classId].BIZ;
+        area.innerHTML = buildSelect('slotT1', 'Agriculture Teacher (ST)', t1) + buildSelect('slotT2', 'Business Teacher (ST)', t2);
+        syncNotice.textContent = 'Cross-stream stroke: saving will also schedule BIZ/GEO in the partner SS class at this same period.';
+        syncNotice.classList.remove('hidden');
+      } else if (code === 'BIZ_GEO') {
+        const t1 = (cell && cell.code === 'BIZ_GEO' && cell.teachers[0]) || state.assignments[classId].BIZ;
+        const t2 = (cell && cell.code === 'BIZ_GEO' && cell.teachers[1]) || state.assignments[classId].GEO;
+        area.innerHTML = buildSelect('slotT1', 'Business Teacher (SS)', t1) + buildSelect('slotT2', 'Geography Teacher (SS)', t2);
+        syncNotice.textContent = 'Cross-stream stroke: saving will also schedule AGR/BIZ in the partner ST class at this same period.';
+        syncNotice.classList.remove('hidden');
+      } else {
+        const t1 = (cell && cell.code === code && cell.teachers[0]) || state.assignments[classId][code];
+        area.innerHTML = buildSelect('slotT1', 'Assigned Teacher', t1);
+        syncNotice.classList.add('hidden');
+      }
+      updateSlotConflictPreview();
+    }
+
+    function updateSlotConflictPreview() {
+      if (!editingSlot) return;
+      const { classId, day, period } = editingSlot;
+      const el1 = document.getElementById('slotT1');
+      const el2 = document.getElementById('slotT2');
+      const chosen = [el1 ? el1.value : null, el2 ? el2.value : null].filter(Boolean);
+      const warnings = [];
+
+      chosen.forEach(tid => {
+        if (isTeacherOff(tid, day, period)) {
+          warnings.push(`Teacher #${getTeacherNum(tid)} is marked OFF during ${DAYS[day]} ${AM_PERIODS.includes(period) ? 'Morning' : 'Afternoon'}.`);
+        }
+        CLASSES.forEach(cls => {
+          if (cls.id === classId) return;
+          const other = state.timetable[cls.id][day][period];
+          if (other && getSlotTeachers(other).includes(tid)) {
+            const partner = CLASSES.find(x => x.id === classId).partner;
+            const code = document.getElementById('slotSubjectSelect').value;
+            const isAllowedCombined = state.combinedBiz && cls.id === partner && (code === 'AGR_BIZ' || code === 'BIZ_GEO');
+            if (!isAllowedCombined) {
+              warnings.push(`Collision: #${getTeacherNum(tid)} is already teaching ${cls.short} (${other.label}) at this time.`);
+            }
+          }
+        });
+      });
+
+      const preview = document.getElementById('slotConflictPreview');
+      if (warnings.length > 0) {
+        preview.innerHTML = warnings.map(w => `<div>• ${w}</div>`).join('');
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+    }
+
+    function saveSlotModal() {
+      if (!editingSlot) return;
+      const { classId, day, period } = editingSlot;
+      const cls = CLASSES.find(c => c.id === classId);
+      const code = document.getElementById('slotSubjectSelect').value;
+      const t1 = document.getElementById('slotT1')?.value || '';
+      const hasT2 = !!document.getElementById('slotT2');
+      const t2 = hasT2 ? (document.getElementById('slotT2').value || '') : '';
+      const isDouble = document.getElementById('slotDoubleCheck').checked;
+      const teachers = hasT2 ? [t1, t2] : (t1 ? [t1] : []);
+
+      const labelMap = { BIO_PHY: 'BIO / PHY', AGR_BIZ: 'AGR / BIZ', BIZ_GEO: 'BIZ / GEO' };
+      const strokeGroup = code === 'BIO_PHY' ? 'BP' : (code === 'AGR_BIZ' || code === 'BIZ_GEO' ? 'ABG' : null);
+      const prevCell = state.timetable[classId][day][period];
+
+      // If replacing a cross-stream AGR/BIZ/GEO slot with a non-ABG subject, clear the partner stream too
+      if (prevCell && prevCell.strokeGroup === 'ABG' && strokeGroup !== 'ABG') {
+        const partnerCell = state.timetable[cls.partner][day][period];
+        if (partnerCell && partnerCell.strokeGroup === 'ABG') {
+          state.timetable[cls.partner][day][period] = null;
+        }
+      }
+
+      state.timetable[classId][day][period] = {
+        code,
+        label: labelMap[code] || code,
+        strokeGroup,
+        teachers,
+        isDouble
+      };
+
+      // Sync partner stream for AGR/BIZ/GEO block
+      if (code === 'AGR_BIZ') {
+        const ssId = cls.partner;
+        state.timetable[ssId][day][period] = {
+          code: 'BIZ_GEO',
+          label: 'BIZ / GEO',
+          strokeGroup: 'ABG',
+          teachers: [state.assignments[ssId].BIZ, state.assignments[ssId].GEO].filter(Boolean),
+          isDouble: false
+        };
+      } else if (code === 'BIZ_GEO') {
+        const stId = cls.partner;
+        state.timetable[stId][day][period] = {
+          code: 'AGR_BIZ',
+          label: 'AGR / BIZ',
+          strokeGroup: 'ABG',
+          teachers: [state.assignments[stId].AGR, state.assignments[stId].BIZ].filter(Boolean),
+          isDouble: false
+        };
+      }
+
+      saveState();
+      closeSlotModal();
+      renderAll();
+      showToast(`Saved ${cls.short} ${DAY_SHORT[day]} L${period + 1}.`);
+    }
+
+    function clearSlot() {
+      if (!editingSlot) return;
+      const { classId, day, period } = editingSlot;
+      const cls = CLASSES.find(c => c.id === classId);
+      const cell = state.timetable[classId][day][period];
+      state.timetable[classId][day][period] = null;
+      if (cell && cell.strokeGroup === 'ABG') {
+        state.timetable[cls.partner][day][period] = null;
+      }
+      saveState();
+      closeSlotModal();
+      renderAll();
+      showToast(`Cleared ${cls.short} ${DAY_SHORT[day]} L${period + 1}.`);
+    }
+
+    function closeSlotModal() {
+      document.getElementById('slotModal').classList.add('hidden');
+      editingSlot = null;
+    }
+
+    // =========================================================================
+    // MODALS: ADD / EDIT TEACHER
+    // =========================================================================
+    function openAddTeacherModal() {
+      editingTeacherId = null;
+      const nextNum = String(state.teachers.length + 1).padStart(2, '0');
+      document.getElementById('teacherModalTitle').textContent = 'Add Teacher';
+      document.getElementById('tmNumber').value = nextNum;
+      document.getElementById('tmLabel').value = `Staff ${nextNum}`;
+      populateTeacherModalSelects(['ENG'], 0, 2);
+      document.getElementById('teacherModal').classList.remove('hidden');
+    }
+
+    function openEditTeacherModal(id) {
+      const t = getTeacherById(id);
+      if (!t) return;
+      editingTeacherId = id;
+      document.getElementById('teacherModalTitle').textContent = `Edit Teacher #${t.number}`;
+      document.getElementById('tmNumber').value = t.number;
+      document.getElementById('tmLabel').value = t.label;
+      populateTeacherModalSelects(t.subjects, t.freeMorning, t.freeAfternoon);
+      document.getElementById('teacherModal').classList.remove('hidden');
+    }
+
+    function populateTeacherModalSelects(selectedSubjects, fm, fa) {
+      const subjCodes = state.allocations.map(a => a.code);
+      document.getElementById('tmSubjectsGrid').innerHTML = subjCodes.map(code => `
+        <label class="flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 cursor-pointer select-none">
+          <input type="checkbox" class="tm-subj rounded border-slate-300 text-indigo-600" value="${code}" ${selectedSubjects.includes(code) ? 'checked' : ''} />
+          <span class="font-medium text-slate-700">${code}</span>
+        </label>
+      `).join('');
+      const dayOpts = (sel) => DAYS.map((d, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${d}</option>`).join('');
+      document.getElementById('tmFreeMorning').innerHTML = dayOpts(fm);
+      document.getElementById('tmFreeAfternoon').innerHTML = dayOpts(fa);
+    }
+
+    function saveTeacherModal() {
+      const number = document.getElementById('tmNumber').value.trim();
+      const label = document.getElementById('tmLabel').value.trim();
+      const subjects = [...document.querySelectorAll('.tm-subj:checked')].map(el => el.value);
+      const freeMorning = Number(document.getElementById('tmFreeMorning').value);
+      const freeAfternoon = Number(document.getElementById('tmFreeAfternoon').value);
+
+      if (!number || !label) {
+        showToast('Please enter a teacher number and label.', true);
+        return;
+      }
+      const dup = state.teachers.find(t => t.number === number && t.id !== editingTeacherId);
+      if (dup) {
+        showToast(`Teacher number #${number} is already assigned.`, true);
+        return;
+      }
+
+      if (editingTeacherId) {
+        const t = getTeacherById(editingTeacherId);
+        t.number = number;
+        t.label = label;
+        t.subjects = subjects.length ? subjects : ['ENG'];
+        t.freeMorning = freeMorning;
+        t.freeAfternoon = freeAfternoon;
+        showToast(`Updated Teacher #${number}.`);
+      } else {
+        const id = 't_' + Date.now();
+        state.teachers.push({ id, number, label, subjects: subjects.length ? subjects : ['ENG'], freeMorning, freeAfternoon });
+        showToast(`Added Teacher #${number}.`);
+      }
+
+      saveState();
+      closeTeacherModal();
+      renderAll();
+    }
+
+    function deleteTeacher(id) {
+      if (state.teachers.length <= 1) {
+        showToast('At least one teacher is required.', true);
+        return;
+      }
+      const t = getTeacherById(id);
+      if (!t) return;
+      state.teachers = state.teachers.filter(x => x.id !== id);
+      const fallback = state.teachers[0].id;
+      CLASSES.forEach(cls => {
+        Object.keys(state.assignments[cls.id]).forEach(code => {
+          if (state.assignments[cls.id][code] === id) state.assignments[cls.id][code] = fallback;
+        });
+        for (let d = 0; d < 5; d++) {
+          for (let p = 0; p < 8; p++) {
+            const c = state.timetable[cls.id][d][p];
+            if (c && c.teachers) {
+              c.teachers = c.teachers.map(tid => tid === id ? fallback : tid);
+            }
+          }
+        }
+      });
+      saveState();
+      renderAll();
+      showToast(`Removed Teacher #${t.number}. Reassigned slots to #${state.teachers[0].number}.`);
+    }
+
+    function closeTeacherModal() {
+      document.getElementById('teacherModal').classList.add('hidden');
+      editingTeacherId = null;
+    }
+
+    // =========================================================================
+    // ACTIONS: GENERATE, RESET, EXPORT CSV
+    // =========================================================================
+    function regenerateSchedule() {
+      const res = generateTimetable();
+      renderAll();
+      if (res.ok) {
+        showToast(`Generated collision-free timetable in ${res.attempts} pass${res.attempts === 1 ? '' : 'es'}.`);
+      } else {
+        showToast(`Partial schedule created (${res.unplaced} lesson(s) unplaced). Check Audit tab.`, true);
+      }
+    }
+
+    function resetDefaults() {
+      state.combinedBiz = false;
+      state.bellConfig = createDefaultBellConfig();
+      syncTimelineFromState();
+      state.allocations = createDefaultAllocations();
+      state.teachers = createDefaultTeachers();
+      state.assignments = createDefaultAssignments();
+      generateTimetable();
+      renderAll();
+      showToast('All settings, teachers, and timetable reset to defaults.');
+    }
+
+    function exportCSV() {
+      const rows = [['Class', 'Day', 'Lesson', 'Time', 'Subject', 'Teacher Numbers', 'Double', 'Stroked Block']];
+      CLASSES.forEach(cls => {
+        DAYS.forEach((dayName, d) => {
+          for (let p = 0; p < 8; p++) {
+            const c = state.timetable[cls.id][d][p];
+            rows.push([
+              cls.label,
+              dayName,
+              `L${p + 1}`,
+              PERIOD_TIMES[p],
+              c ? c.label : 'Free',
+              c ? getSlotTeachers(c).map(id => `#${getTeacherNum(id)}`).join(' / ') : '',
+              c && c.isDouble ? 'Yes' : 'No',
+              c && c.strokeGroup ? c.strokeGroup : ''
+            ]);
+          }
+        });
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'senior_school_timetable_g10_12.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported timetable as CSV.');
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'Senior School Timetabler',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        schoolInfo: state.schoolInfo,
+        combinedBiz: state.combinedBiz,
+        bellConfig: state.bellConfig,
+        allocations: state.allocations,
+        teachers: state.teachers,
+        assignments: state.assignments,
+        timetable: state.timetable
+      };
+      triggerDownload('school_timetable_backup.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('Saved full backup (school_timetable_backup.json).');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.teachers || !parsed.allocations || !parsed.timetable || !parsed.assignments) {
+            showToast('Invalid backup file format.', true);
+            return;
+          }
+          if (parsed.schoolInfo && parsed.schoolInfo.name) state.schoolInfo = parsed.schoolInfo;
+          state.combinedBiz = !!parsed.combinedBiz;
+          if (parsed.bellConfig && parsed.bellConfig.breaks) {
+            state.bellConfig = parsed.bellConfig;
+            syncTimelineFromState();
+          }
+          state.allocations = parsed.allocations;
+          state.teachers = parsed.teachers;
+          state.assignments = parsed.assignments;
+          state.timetable = parsed.timetable;
+          saveState();
+          renderAll();
+          showToast('Restored timetable backup successfully.');
+        } catch (err) {
+          showToast('Could not read JSON backup file.', true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('navMenuWrap');
+      if (wrap && !wrap.contains(e.target)) closeNavMenu();
+    });
+
+    // Close modals and menu on Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeNavMenu();
+        closeSlotModal();
+        closeTeacherModal();
+        closeSubjectModal();
+        closeSchoolInfoModal();
+      }
+    });
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    (function init() {
+      const loaded = loadState();
+      if (!loaded) {
+        generateTimetable();
+      }
+      renderAll();
+    })();
+  </script>
+
+  <script id="stsSyncBridgeRegular">
+    (function () {
+      const SHARED_KEY = 'sts_shared_teachers_v1';
+      let applyingSync = false;
+
+      function sanitizeForSync(teachers) {
+        return (teachers || []).map(t => ({
+          id: t.id,
+          number: t.number,
+          label: t.label,
+          subjects: Array.isArray(t.subjects) ? t.subjects.slice() : []
+        }));
+      }
+
+      function broadcastFromRegular() {
+        if (applyingSync) return;
+        const payload = {
+          type: 'STS_SYNC_TEACHERS',
+          source: 'regular',
+          ts: Date.now(),
+          teachers: sanitizeForSync(state.teachers),
+          assignments: JSON.parse(JSON.stringify(state.assignments || {}))
+        };
+        try { localStorage.setItem(SHARED_KEY, JSON.stringify(payload)); } catch (e) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+          }
+        } catch (e) {}
+      }
+
+      function applyIncomingToRegular(payload) {
+        if (!payload || payload.type !== 'STS_SYNC_TEACHERS' || payload.source !== 'saturday') return;
+        if (!Array.isArray(payload.teachers) || !payload.teachers.length) return;
+        applyingSync = true;
+        try {
+          const oldMap = {};
+          (state.teachers || []).forEach(t => { oldMap[t.id] = t; });
+          state.teachers = payload.teachers.map((inc, idx) => {
+            const prev = oldMap[inc.id];
+            // Never copy Saturday-only isPeer / unavailableDates into Regular!
+            return {
+              id: inc.id,
+              number: inc.number,
+              label: inc.label,
+              subjects: Array.isArray(inc.subjects) ? inc.subjects.slice() : ['ENG'],
+              freeMorning: prev ? (prev.freeMorning ?? 0) : (idx % 5),
+              freeAfternoon: prev ? (prev.freeAfternoon ?? 2) : ((idx + 2) % 5)
+            };
+          });
+
+          const validIds = new Set(state.teachers.map(t => t.id));
+          if (payload.assignments && typeof payload.assignments === 'object') {
+            Object.keys(payload.assignments).forEach(clsId => {
+              if (!state.assignments[clsId]) return; // Ignore Saturday-only classes (e.g., Form 4 East/West)
+              const srcMap = payload.assignments[clsId] || {};
+              Object.keys(srcMap).forEach(code => {
+                if (state.assignments[clsId][code] !== undefined) {
+                  const tid = srcMap[code] || '';
+                  state.assignments[clsId][code] = (!tid || validIds.has(tid)) ? tid : '';
+                }
+              });
+            });
+          }
+
+          // Clear removed teacher IDs from assignments and existing schedule
+          Object.keys(state.assignments || {}).forEach(clsId => {
+            Object.keys(state.assignments[clsId] || {}).forEach(code => {
+              const tid = state.assignments[clsId][code];
+              if (tid && !validIds.has(tid)) state.assignments[clsId][code] = '';
+            });
+          });
+          if (!validIds.has(state.selectedTeacher) && state.teachers.length) {
+            state.selectedTeacher = state.teachers[0].id;
+          }
+          saveState();
+          renderAll();
+          if (typeof showToast === 'function') showToast('Synced teacher updates from Saturday Timetable.');
+        } finally {
+          applyingSync = false;
+        }
+      }
+
+      // Hook teacher CRUD & assignment functions to broadcast automatically
+      if (typeof saveTeacherModal === 'function') {
+        const origSave = saveTeacherModal;
+        saveTeacherModal = window.saveTeacherModal = function () {
+          const r = origSave.apply(this, arguments);
+          broadcastFromRegular();
+          return r;
+        };
+      }
+      if (typeof deleteTeacher === 'function') {
+        const origDel = deleteTeacher;
+        deleteTeacher = window.deleteTeacher = function () {
+          const r = origDel.apply(this, arguments);
+          broadcastFromRegular();
+          return r;
+        };
+      }
+      if (typeof updateAssignment === 'function') {
+        const origAsg = updateAssignment;
+        updateAssignment = window.updateAssignment = function () {
+          const r = origAsg.apply(this, arguments);
+          broadcastFromRegular();
+          return r;
+        };
+      }
+
+      window.addEventListener('message', function (e) {
+        if (e && e.data && e.data.type === 'STS_SYNC_TEACHERS' && e.data.source === 'saturday') {
+          applyIncomingToRegular(e.data);
+        }
+      });
+
+      // Expose for testing
+      window.__stsApplyToRegular = applyIncomingToRegular;
+      window.__stsBroadcastFromRegular = broadcastFromRegular;
+    })();
+  </script>
+</body>
+</html>
