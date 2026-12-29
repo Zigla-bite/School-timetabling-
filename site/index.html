@@ -70,6 +70,36 @@
     .scroll-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .scroll-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    body { background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 42%, #f8fafc 100%) fixed; }
+    header { box-shadow: 0 1px 14px rgba(15, 23, 42, 0.055); backdrop-filter: blur(10px); }
+    header nav { padding-bottom: 0.15rem; }
+    main { max-width: 90rem !important; }
+    .tab-btn { margin-bottom: -1px; }
+    .tab-btn:hover { color: #4f46e5; }
+    #tab-class > .bg-white:first-child,
+    #tab-teacher > .bg-white:first-child,
+    #tab-staff > .bg-white:first-child,
+    #tab-rules > .bg-white:first-child,
+    #tab-audit > .bg-white:first-child {
+      border-radius: 1rem;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.055);
+    }
+    #classGridContainer > div,
+    #teacherGridContainer > div {
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+    .grid-cell { min-height: 68px; border-radius: 0.55rem; }
+    button { transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease; }
+    button:active { transform: translateY(1px); }
+    #classSelector button { border-radius: 999px; }
+    @media (max-width: 640px) {
+      header { position: relative; }
+      main { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+      #classGridContainer { overflow-x: auto; }
+      #classGridContainer table { min-width: 760px; }
+    }
   </style>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
